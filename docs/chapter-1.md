@@ -5,7 +5,7 @@ The release plays the approved storyboard from welcome through replay. The five 
 | Requirement | What to verify |
 | --- | --- |
 | Generated mathematics | Each unit is drawn from the current problem. Solutions, hints and teaching tips use the same parameters. Follow the story order and count only the quantity requested. |
-| Concrete to visual to symbolic | Move the objects or use the number line. The equation appears after checking the answer or choosing a worked example. The original task stays available after a different example. |
+| Concrete to visual to symbolic | Move objects or use an available representation. Some scenes show a blank equation before submission; never reveal its solved answer prematurely. The original task stays available after a different example. |
 | Working memory and pacing | One current question stays on screen. For two-step problems, the first result stays visible when the second question appears. Drawing and math share one workspace. |
 | Direct input | Tap, drag, or activate an object by keyboard. Footprints and bridge planks line up across paired columns that wrap on narrow screens. The scale tilts according to the two pan totals. |
 | Support and feedback | Two hints lead to a worked demonstration with different numbers. Wrong answers invite retry. Making the gem groups tie gets a specific response. Completion records distinguish independent work, instructional help and a worked answer. |
@@ -40,6 +40,10 @@ For pre-merge playtesting, serve a checkout of the development branch from a com
 
 ## Release limits and deployment
 
-Chapter 1 focuses on five schemas. The wider curriculum, full dashboard and old reset controls remain part of the legacy game. The playtest settings cover the scheduled break. In-progress model arrangements and drawings last for the open activity, while a page reload restores the checkpoint and draft. The release does not include PWA installation or offline caching. The artwork is the supplied first-playtest resolution. Speech and Pencil behavior need verification on a physical iPad.
+Chapter 1 focuses on five schemas. The wider curriculum, full dashboard and old reset controls remain part of the legacy game. The playtest settings cover the scheduled break. Resume support for model arrangements and drawings varies by scene; the Berry Grove UX v2.0 attempt stores them locally, while older experiences may keep them in memory. Verify the relevant scene and resume path. The release does not include PWA installation or offline caching. The artwork is the supplied first-playtest resolution. Speech and Pencil behavior need verification on a physical iPad.
 
 Review on the development branch. Leave Pages configured to publish from `main` at the repository root. After approval, merge the branch, wait for Pages to publish, and verify the hosted home and a complete playthrough. A confirmed physical iPad run and observations from playtesting guide the next release.
+
+## UX revision clarification
+
+Historical wrapping and equation timing describe earlier implementations. For individually authorized revised scenes, use the [gameplay design system](gameplay-design-system.md), subject to approved scene-specific exceptions; other scenes stay unchanged until authorized. The current Berry Grove and Bridge releases hide number-line controls; Crystal Lagoon still exposes its controls, contrary to the earlier hide-all instruction. See the [reconciliation table](ux-v2-1-reconciliation.md).

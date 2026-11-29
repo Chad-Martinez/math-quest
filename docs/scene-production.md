@@ -8,11 +8,11 @@
 
 ## Composition and interaction
 
-Layer approved environment, sprites, props and semantic controls. Use actual HTML for dialogue and actions. Preserve character proportions and feet or waterline. Use supplied orientation variants and keep focal landmarks, controls and safe areas visible. Highlight a baked-in prop in place. Report differences from approved art, including crops, overlaps and visual compromises.
+Layer approved environment, sprites, props and semantic controls. Use actual HTML for dialogue and actions. Preserve character proportions and feet or waterline. Use supplied orientation variants and keep focal landmarks, controls and safe areas visible. A previously approved scene may highlight a baked-in prop in place; revised uses must also satisfy the [asset production standard](asset-production-standard.md). Report differences from approved art, including crops, overlaps and visual compromises.
 
-For gameplay UX v2 scenes, prioritize tablet landscape, support tablet portrait and desktop, and provide a functional phone fallback. Present one current question with concise context, a secondary way to read the full original problem, consistent bottom actions, optional tools and explicit answer submission. Retain each scene's approved learning supports and personalization. Apply this layout only to scenes authorized for migration; current scene specifications and the owner's explicit instructions take precedence over general guidance.
+For individually authorized gameplay UX revisions, follow the [gameplay design system](gameplay-design-system.md) and [specification authority](specification-authority.md); preserve scene-specific supports and personalization.
 
-Inspect original character sprite transparency against light, dark and actual backgrounds. Report embedded ground, vegetation, footprints, blur or residue; prepare independent shadows and consistent foot anchors where approved assets permit. Maintain environmental continuity and show a meaningful change in the illustrated world after a solution. Keep moving layers independent, finite and skippable, with reduced-motion alternatives.
+For approved art use and sprite inspection, follow the [asset production standard](asset-production-standard.md); follow the [interaction standard](gameplay-interaction-standard.md) for feedback and narrative consequences.
 
 Show one approved dialogue segment at a time. **Listen** speaks that segment on request and can stop or replay it. Keep the text usable when speech is unavailable. Cancel obsolete narration on advance, exit or reset. Maintain predictable focus and provide alternatives to drag. Follow the [educational requirements](educational-requirements.md) for interactive math and parent guidance.
 
@@ -41,3 +41,7 @@ Use CSS, SVG or the Web Animations API where they fit the existing implementatio
 ## Handoff
 
 Run the suites applicable to the change. Capture meaningful settled states and dynamic sequences separately, compare the composition with the approved references, and report actual results, changed files, limitations and physical iPad checks. Include what the owner should review. Record decisions in the [approval register](approval-register.md). An approved development preview and a verified Pages deployment are separate records.
+
+## UX v2.1 authority and blocking gate
+
+Read [specification authority](specification-authority.md) and the applicable state contract. Before Berry Grove UX v2.1 implementation, obtain approval of the seven detailed state references and final tokens, then separate implementation authorization; resolve asset blockers. Compare rendered states side by side with approved references at primary tablet sizes. Material visual deviations fail review unless the owner explicitly accepts a named exception. Record evidence using the [acceptance matrix](ux-v2-1-acceptance.md); documentation approval does not authorize gameplay code.

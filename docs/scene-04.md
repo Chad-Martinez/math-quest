@@ -2,11 +2,13 @@
 
 The map enters the approved arrival, introduction, combine, missing-berries, success and clue beats. The saved scene remains the existing Stop 1. The chapter controller owns answers, checkpoints, outcomes, map advancement and rewards. The illustration, dialogue and movement use the supplied foreground and background art, ordered beats and timing. See the [asset inventory](scene-04-assets.json).
 
-A new first play uses 5 red, 7 blue and a target of 16. Later starts choose from the four supplied replay variants. An existing save already at Stop 1 retains its old seeded values, including an older generated gap of up to six. Existing later questions use the same sequence of random draws. The chapter store keeps the current story beat, numeric draft, hints, optional model selection and piece positions, number-line jumps, and the types of help used. Optional scratch drawing and the separate support dialog stay in memory as before. The dynamic model, equations, feedback, and Parent Teaching Tips all use the current problem. Scenic berries and the existing illustrated baskets stay decorative.
+A new first play uses 5 red, 7 blue and a target of 16. Later starts choose from the four supplied replay variants. An existing save already at Stop 1 retains its old seeded values, including an older generated gap of up to six. Existing later questions use the same sequence of random draws. The chapter store keeps the current story beat, numeric draft, hints, optional model selection and piece positions, number-line jumps, and the types of help used. UX v2.0 stores its optional scratch drawing in the local attempt; the separate support dialog remains transient. The dynamic model, equations, feedback, and Parent Teaching Tips all use the current problem. Scenic berries and the existing illustrated baskets stay decorative.
 
 Optional instruction starts with the supplied 2 + 3 example and continues with the separate 4 + 5 guided problem. The primary question remains in place. A verified answer records either independent or assisted completion. Worked-example, guided, hint, tool and parent support are additionally recorded as distinct evidence when used. Opening support, work on the alternate problem, placing berries, and watching the success animation never complete the current problem. Correct submission records the result once. Revisiting a saved success or clue shows the settled state.
 
-## Visual comparison and limits
+## Visual comparison and limits — historical Scene 04 presentation
+
+The following records an earlier presentation, not the accepted UX v2.1 target. The owner has requested changes to the published UX v2.0 implementation. The [draft v2.1 contract](berry-grove-ux-v2-1.md) identifies the grid beside the basket, success staging and feedback for revision; its seven detailed references and final tokens remain pending approval. Preserve runtime until those approvals and separate implementation authorization.
 
 The approved 4:3 landscape gets cropped on wider screens. Portrait uses the dedicated 1:2 grove. Dialogue uses one readable, interactive bubble at a time. The math workspace uses opaque parchment, and the collection sequence places the actual generated berries in a countable grid next to the basket and equation sign. The Brachiosaurus poses are scaled around the body and feet with simple pose swaps. There is no skeletal rig in the supplied art. The full reference images stay outside runtime assets.
 
@@ -22,6 +24,8 @@ CHAPTER_URL=http://127.0.0.1:8428/math-quest/ node tests/berry-grove-browser.mjs
 The other chapter suites cover Welcome, The Missing Egg, the Adventure Map and a full chapter. See [testing](testing.md).
 
 ## Physical iPad checklist
+
+This historical checklist retains behavioral checks but is not a v2.1 visual acceptance standard. In the current UX v2.0 release Math tools initially opens and the number-line control is hidden under the earlier owner choice; the closed-default and number-line instructions below do not describe the current UI. See the [reconciliation table](ux-v2-1-reconciliation.md).
 
 1. In Safari, start a new adventure and enter Berry Grove through Stop 1. Try landscape and portrait with the browser toolbar visible. Check that T-Rex stands on the trail, Brachiosaurus stays grounded and every story control is reachable. Replay each line with **Listen**, then advance mid-speech and check that it stops.
 2. On the first question, keep **Math tools** closed while trying a correct or incorrect answer. Open it, tap and drag red and blue berries, put one back, and try Undo and Reset model. Use the software keyboard and VoiceOver. Confirm that moving pieces never submits an answer.

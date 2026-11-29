@@ -18,3 +18,7 @@ The revised roadmap starts with the educational and product handoff audit. The e
 6. **Narrative play** — test one adventure in which the mathematical action changes the world before extending that design to other worlds.
 
 Installability and offline use are a separate PWA milestone. Verify Pages scope, cache updates, and preservation of progress before relying on offline play. Review tests, privacy, and accessibility, then obtain approval before deploying each phase.
+
+## Current milestone
+
+Reconcile documentation first; obtain approval of seven Berry Grove state references and final tokens, then separate authorization for Berry Grove implementation and physical iPad review. Other stop revisions and Scenes 10–11 need separate authorization. Chapter 2 remains deferred. Existing educational and release requirements remain in force.

@@ -12,3 +12,5 @@ This inventory describes approved uses. The actual sprite or approved kit sheet 
 | Megalodon | The Chapter 1 kit includes the blue-gray character reference with a cream underside. Major appearance is deferred to Chapter 2. |
 
 The island is fictional. Mosasaurus and Megalodon are prehistoric marine animals. Record missing art, crop or alpha limitations and the requested replacement dimensions during review. Reference sheets belong in the kit.
+
+For individually authorized gameplay revisions, use the [gameplay design system](gameplay-design-system.md) and [asset production standard](asset-production-standard.md). Previous asset approval applies to its approved use, not automatically to a new composition.

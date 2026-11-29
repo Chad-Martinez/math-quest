@@ -12,7 +12,7 @@ Use the [Chapter 1 checklist](chapter-1.md) for the active Pages release and the
 
 Serve the repository under `/math-quest/` and run `CHAPTER_URL=http://127.0.0.1:8428/math-quest/ PLAYWRIGHT_MODULE=/path/to/playwright CHAPTER_BROWSER_PATH=/path/to/chromium node tests/design-layout-browser.mjs`. Set `CHAPTER_BROWSER=webkit` and an appropriate browser path to run WebKit when installed. As additional scenes receive full-screen fixes, extend coverage deliberately with their actual scene selectors and states. Inspect screenshots against approved references as required by the [design review guard](scene-production.md#design-review-guard); geometry alone does not establish visual fidelity or stacking order.
 
-Set `CHECK_BRIDGE_STORY=1` to run the same guard for the Triceratops Bridge arrival. This is opt-in until the separate full-screen bridge fix is merged; the current main-branch bridge layout is expected to fail it. Point `CHAPTER_URL` at the bridge development preview to test that fix.
+Set `CHECK_BRIDGE_STORY=1` to run the same guard for the Triceratops Bridge arrival. It remains an opt-in check; the full-screen bridge fix was merged in [PR 19](https://github.com/Chad-Martinez/math-quest/pull/19). Point `CHAPTER_URL` at the checkout under review.
 
 ## Legacy manual iPad acceptance checklist
 
@@ -69,3 +69,7 @@ The Coach suite tests 2,000 seeded items per template with independent math chec
 2. Before the red bowl is ready, the completed equation should be absent. After the child sorts the beads, the cue should ask them to count the blue beads. Tap **Show the math**, then continue to the fresh guided challenge. Guided and independent answers should start blank.
 3. Type a draft answer and switch between **Math tools**, **Number line**, and **Draw**. Draw a stroke with a finger or Apple Pencil. Return to the previous tool and verify its state, the ink, and the draft are preserved. Repeat after opening and closing Grown-ups and the Coach.
 4. Repeat in portrait, with Reduce Motion, keyboard, and VoiceOver. Check that beads have distinguishable shapes and readable names, the question stays reachable during drawing, charts remain easy to reopen, and parent pickers stay closed until tapped.
+
+## UX v2.1 gameplay review gate
+
+The [UX acceptance matrix](ux-v2-1-acceptance.md) defines later review evidence. The story-only geometry guard does not cover gameplay. Inspect screenshots against each approved reference and relevant tool and feedback states at the primary viewports; distinguish automated checks, visual review and physical iPad evidence. Keep work in draft when required evidence is missing or checks fail.
