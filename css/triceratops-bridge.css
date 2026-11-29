@@ -209,22 +209,28 @@
 
 /* The bridge artwork fills the story screen while retaining its native proportions. */
 .bridge-stage:has(.bridge-story) .grove-bar { position: relative; z-index: 2; }
-.bridge-story { width: 100%; gap: 0; }
+.bridge-story { width: 100%; gap: 0; min-height: 0; }
 .bridge-story .bridge-frame {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: max(250px, calc(100svh - 8.5rem));
+  height: 100%;
   aspect-ratio: auto;
   border-radius: 0;
   box-shadow: none;
 }
 .bridge-frame .bridge-landscape { object-fit: cover; object-position: center center; }
 .bridge-story .bridge-story-actions {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
   padding: .45rem max(var(--gutter), env(safe-area-inset-right)) max(.55rem, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
 }
 .bridge-story .bridge-actor { width: calc(var(--sprite-width) * var(--bridge-art-scale, 1)); }
+.bridge-stage .bridge-story .grove-bubble-zone { top: clamp(5rem, 12%, 9rem); }
 @media (orientation: portrait) {
-  .bridge-story .bridge-frame { height: max(300px, calc(100svh - 12rem)); }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .bridge-story .bridge-frame { height: max(180px, calc(100svh - 8rem)); }
+  .bridge-frame .bridge-landscape { object-position: left center; }
+  .bridge-story .bridge-story-actions { left: 0; }
+  .bridge-stage .bridge-story .grove-bubble-zone { top: clamp(7rem, 12%, 10rem); }
 }

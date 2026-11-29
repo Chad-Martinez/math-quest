@@ -141,7 +141,7 @@ export function createTriceratopsBridge(options) {
       const ratio = frameRatios[beat.background.split('-')[0]][layout.matches ? 1 : 0];
       const renderedWidth = Math.max(width, height * ratio);
       const renderedHeight = renderedWidth / ratio;
-      return [(x * renderedWidth - (renderedWidth - width) / 2) / width,
+      return [(x * renderedWidth - (layout.matches ? 0 : (renderedWidth - width) / 2)) / width,
         (y * renderedHeight - (renderedHeight - height) / 2) / height];
     }
     const place = (sprite, points, useEnd) => {
