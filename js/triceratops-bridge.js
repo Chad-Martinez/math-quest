@@ -115,7 +115,7 @@ export function createTriceratopsBridge(options) {
     const sceneArt = frame(beat.background.split('-')[0]);
     const trex = actor(trexArt, 'trex-greeting', 'T-Rex', 'bridge-trex');
     const trike = actor(bridgeArt, beat.triceratops, 'Triceratops', 'bridge-trike');
-    const story = el('div', { className: 'bridge-story' }, dialogue(), sceneArt);
+    const story = el('div', { className: 'bridge-story' }, sceneArt);
     const nextLine = line + 1;
     const hasMore = nextLine < bridgeDialogue[beat.dialogueKey].length;
     const next = primary(hasMore ? 'Continue' : beat.primaryAction, () => {
@@ -129,7 +129,7 @@ export function createTriceratopsBridge(options) {
     const controls = el('div', { className: 'bridge-story-actions' }, next);
     story.append(controls);
     stage.append(story);
-    sceneArt.append(trex, trike);
+    sceneArt.append(trex, trike, dialogue());
 
     const place = (sprite, points, useEnd) => {
       const [x, y] = useEnd ? points.end : points.arrival;
