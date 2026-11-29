@@ -463,10 +463,18 @@ function updateAttempt(changes) {
   writeRun({ ...run, attempt: { ...run.attempt, ...changes } });
 }
 
-function drawing() {
+function drawing({ initial, onChange } = {}) {
   const canvas = el('canvas', { width: '800', height: '350', 'aria-label': 'Scratch drawing' });
   const ink = canvas.getContext('2d');
-  const sketch = el('div', { className: 'chapter-sketch' }, canvas, button('Clear drawing', () => ink.clearRect(0, 0, 800, 350), 'chapter-secondary'));
+  const sketch = el('div', { className: 'chapter-sketch' }, canvas, button('Clear drawing', () => {
+    ink.clearRect(0, 0, 800, 350);
+    onChange?.('');
+  }, 'chapter-secondary'));
+  if (initial) {
+    const image = new Image();
+    image.onload = () => ink.drawImage(image, 0, 0);
+    image.src = initial;
+  }
   ink.strokeStyle = '#17483c';
   ink.lineWidth = 5;
   ink.lineCap = 'round';
@@ -490,7 +498,7 @@ function drawing() {
     ink.lineTo(...point(event));
     ink.stroke();
   });
-  canvas.addEventListener('lostpointercapture', () => { pointer = undefined; });
+  canvas.addEventListener('lostpointercapture', () => { pointer = undefined; onChange?.(canvas.toDataURL('image/png')); });
   return sketch;
 }
 
@@ -711,7 +719,14 @@ function render(leavingWelcome, leavingMission, freshCompletion, { collect, mapF
         const after = applyChapterAnswer(before, question, value);
         const berry = before.attempt.berry;
         const correct = after.attempt.solved || after.attempt.step !== before.attempt.step;
-        after.attempt.berry = { ...berry, line: Number(correct), mistakes: correct ? 0 : berry.mistakes + 1 };
+        const reconciled = before.attempt.step === 0 ? question.values.total : question.values.missing;
+        const placed = berry.moved.slice(0, reconciled);
+        const available = before.attempt.step === 0 ? question.values.total : 6;
+        for (let id = 0; id < available && placed.length < reconciled; id++) {
+          if (!placed.includes(id)) placed.push(id);
+        }
+        after.attempt.berry = { ...berry, line: Number(correct), mistakes: correct ? 0 : berry.mistakes + 1,
+          moved: correct ? placed : berry.moved };
         if (after.attempt.solved) after.berryHelp = berry.help.slice();
         writeRun(after);
         if (correct) render(undefined, undefined, undefined, { focusBerry: true });

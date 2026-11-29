@@ -1,5 +1,7 @@
 # Educational requirements
 
+For gameplay UX v2, label groups and keep mathematical objects consistently sized and aligned. Comparison rows should share an origin and pitch and avoid wrapping on tablet landscape. Keep spare supplies separate, conserve object identity and quantity, and avoid answer-revealing guides or implicit completion. Apply these presentation rules when each scene is authorized for migration.
+
 Math Quest teaches early elementary reasoning with explicit instruction and optional support. The [evidence register](educational-research.md) records the sources and their limits. The [curriculum](curriculum.md) describes the wider game. The [Chapter 1 review](chapter-1.md) identifies its five active math relationships.
 
 ## Instruction and mathematics

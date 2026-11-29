@@ -5,6 +5,7 @@ import { validateAnswer } from './engine.js';
 import { buildModel } from './manipulatives.js';
 import { sceneLifecycle } from './scene-lifecycle.js';
 import { chapterSceneDialogue, chapterSceneHeader } from './chapter-scene-ui.js';
+import { gameplayLayout } from './gameplay-layout.js';
 
 const timing = Object.fromEntries(berryAnimations.sequences.map(({ trigger, durationMs }) => [trigger, durationMs]));
 const beatById = Object.fromEntries(berryScene.beats.map(beat => [beat.id, beat]));
@@ -141,30 +142,42 @@ export function createBerryGrove(options) {
 
   function renderLearning() {
     const step = phase === 'combine' ? 0 : 1;
-    const work = el('div', { className: 'grove-work-board' });
-    const task = el('div', { className: 'grove-task' });
-    const section = el('div', { className: 'grove-learning' }, task, work);
+    const characters = el('aside', { className: 'gameplay-characters', 'aria-label': 'Dinosaur friends' },
+      picture(groveArt + 'brachio-neutral.png', 'gameplay-brachio', 'Brachiosaurus'),
+      picture(welcomeArt + 'trex-greeting.png', 'gameplay-trex', 'T-Rex'));
+    const { section, task, work } = gameplayLayout(el, characters);
     stage.append(section);
     const prompt = el('h2', { id: 'chapter-question', tabindex: '-1', ...(!verified ? { 'data-focus-beat': '' } : {}) }, question.prompts[step]);
-    const story = el('p', { className: 'chapter-story-text grove-problem' }, question.story);
     const equation = el('p', { className: 'grove-equation', 'aria-label': verified ? 'Verified equation' : 'Equation with a blank' },
       verified ? question.equations[step] : question.blanks[step]);
-    const tRex = picture(groveArt + 'trex-thinking.png', 'grove-thinking', 'T-Rex');
-    const brachio = picture(groveArt + beat.brachioPose + '.png', 'grove-thinking-brachio', 'Brachiosaurus');
+    const context = step === 0 ? `We have ${values.red} red berries and ${values.blue} blue berries.`
+      : `We have ${values.total} berries. We need ${values.target}.`;
     task.append(el('p', { className: 'chapter-kicker' }, `Step ${step + 1} of 2`),
-      el('div', { className: 'grove-learning-speaker' }, speech.speaker === 'T-Rex' ? tRex : brachio, bubble()), story);
-    if (step === 1) task.append(el('p', { className: 'chapter-known' }, `In your basket: ${values.total} berries.`),
-      el('p', { className: 'grove-previous-equation' }, question.equations[0]));
-    if (step === 0 || verified) task.append(prompt);
-    task.append(equation);
+      el('p', { className: 'gameplay-context' }, context), prompt, equation);
+    if (step === 1) task.append(el('p', { className: 'grove-previous-equation' }, question.equations[0]));
+    const wholeStory = action('Whole story', () => {
+      const content = el('div', {}, el('p', {}, question.story), listen(question.story, { label: 'Listen to the story' }));
+      dialog('Whole story', content, wholeStory);
+    }, 'chapter-secondary');
 
     if (verified) {
-      task.querySelector('.grove-line').setAttribute('data-focus-beat', '');
+      prompt.setAttribute('data-focus-beat', '');
+      task.append(el('p', { className: 'gameplay-confirmation', role: 'status' }, text));
       const duration = step ? timing['step2 correct'] : timing['step1 correct'];
       animate(equation, [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration });
       work.classList.add('grove-verified');
-      work.append(picture(groveArt + (step ? 'brachio-reaching.png' : 'brachio-happy.png'), 'grove-verified-pose', 'Brachiosaurus'));
-      task.append(primary('Continue', () => step ? changeBeat('success', 0, true) : changeBeat('missing')));
+      const count = step ? values.missing : values.total;
+      const complete = attempt.berry.moved.slice(0, count);
+      const supply = step ? 6 : values.total;
+      for (let id = 0; id < supply && complete.length < count; id++) {
+        if (!complete.includes(id)) complete.push(id);
+      }
+      const model = createBerryModel({ ...options, step, signal, animate, moveDuration: 0, current: () => complete, change() {} });
+      model.querySelectorAll('button').forEach(control => { control.disabled = true; });
+      work.append(model);
+      section.append(el('div', { className: 'grove-response' }, el('div', { className: 'gameplay-actions' },
+        listen(text, { label: 'Listen' }), wholeStory,
+        primary('Continue', () => step ? changeBeat('success', 0, true) : changeBeat('missing')))));
       return;
     }
 
@@ -175,10 +188,12 @@ export function createBerryGrove(options) {
         update({ berry: { ...readAttempt().berry, moved } });
       },
     });
-    const sketch = drawing();
+    const sketch = drawing({ initial: attempt.berry.sketch, onChange(data) {
+      update({ berry: { ...readAttempt().berry, sketch: data } });
+    } });
     const hint = el('p', { id: 'grove-hint', className: 'chapter-hint', role: 'status' });
     const feedback = el('p', { id: 'chapter-feedback', className: 'grove-feedback', role: 'status' }, attempt.error);
-    let selected = 'model';
+    let selected = attempt.berry.view ?? (attempt.berry.numberLine ? 'line' : 'model');
     const numberLine = step ? buildModel({ kind: 'line', start: values.total, target: values.target, showJumps: true,
       initialPosition: values.total + (attempt.berry.jumps ?? 0) }, {
       onChange(position) {
@@ -189,7 +204,7 @@ export function createBerryGrove(options) {
     const chooseLine = step ? action('Number line', () => select(numberLine.hidden ? 'line' : 'closed'), 'chapter-secondary') : null;
     function select(view) {
       selected = view;
-      update({ berry: { ...readAttempt().berry, tools: view === 'model', numberLine: view === 'line' } });
+      update({ berry: { ...readAttempt().berry, view, tools: view === 'model', numberLine: view === 'line' } });
       toolView(view);
     }
     function toolView(view) {
@@ -200,10 +215,8 @@ export function createBerryGrove(options) {
       chooseLine?.setAttribute('aria-expanded', String(view === 'line'));
       draw.setAttribute('aria-pressed', String(view === 'draw'));
     }
-    if (chooseLine) chooseLine.hidden = true;
     const toggle = action('Math tools', () => select(panel.hidden ? 'model' : 'closed'), 'chapter-secondary');
-    const draw = action('Draw', () => toolView(sketch.hidden ? 'draw' : selected), 'chapter-secondary');
-    draw.hidden = true;
+    const draw = action('Draw', () => select(sketch.hidden ? 'draw' : 'closed'), 'chapter-secondary');
     const hints = question.hints[step];
     const hintAction = action('Hint', () => {
       const level = readAttempt().hints;
@@ -221,8 +234,14 @@ export function createBerryGrove(options) {
       hintAction.textContent = level === hints.length ? 'See a worked example' : level ? 'Another hint' : 'Hint';
     }
     help.hidden = attempt.berry.mistakes < 2;
-    work.append(el('div', { className: 'chapter-actions grove-tools' }, toggle, ...(chooseLine ? [chooseLine] : []), draw,
-      action('Restart stop', onRestart, 'chapter-secondary')), panel, ...(numberLine ? [numberLine] : []), sketch);
+    const restart = action('Restart stop', () => {
+      const content = el('div', {}, el('p', {}, 'Start this stop again? Your current work on this stop will be reset.'));
+      const modal = dialog('Restart stop?', content, restart);
+      content.append(action('Restart stop', () => { modal.close(); onRestart(); }, 'chapter-secondary'));
+    }, 'chapter-secondary');
+    const secondary = el('details', { className: 'gameplay-more' }, el('summary', {}, 'More options'),
+      el('div', { className: 'chapter-actions grove-tools' }, wholeStory, toggle, ...(chooseLine ? [chooseLine] : []), draw, restart));
+    work.append(secondary, panel, ...(numberLine ? [numberLine] : []), sketch);
     const { field, label } = answerField('Your answer');
     field.value = attempt.draft;
     field.addEventListener('input', () => update({ draft: field.value }), { signal });
@@ -239,8 +258,8 @@ export function createBerryGrove(options) {
       feedback.textContent = readAttempt().error;
       help.hidden = readAttempt().berry.mistakes < 2;
     }, { signal });
-    const response = el('div', { className: 'grove-response' }, form, feedback,
-      el('div', { className: 'chapter-actions grove-guidance' }, hintAction, help, breakButton), hint);
+    const response = el('div', { className: 'grove-response' },
+      el('div', { className: 'gameplay-actions' }, listen(`${context} ${question.prompts[step]}`, { label: 'Listen' }), hintAction, form, breakButton, help), feedback, hint);
     section.append(response);
     toolView(selected);
     showHint();
