@@ -1,6 +1,6 @@
 # Educational requirements
 
-For gameplay UX v2, label groups and keep mathematical objects consistently sized and aligned. Comparison rows should share an origin and pitch and avoid wrapping on tablet landscape. Keep spare supplies separate, conserve object identity and quantity, and avoid answer-revealing guides or implicit completion. Apply these presentation rules when each scene is authorized for migration.
+For individually authorized gameplay UX revisions, apply the mathematical visualization requirements in the [gameplay design system](gameplay-design-system.md) and [interaction standard](gameplay-interaction-standard.md).
 
 Math Quest teaches early elementary reasoning with explicit instruction and optional support. The [evidence register](educational-research.md) records the sources and their limits. The [curriculum](curriculum.md) describes the wider game. The [Chapter 1 review](chapter-1.md) identifies its five active math relationships.
 
@@ -17,3 +17,5 @@ Math Quest teaches early elementary reasoning with explicit instruction and opti
 Provide contextual teaching tips for each active problem or template. Include the objective, a guiding question, a concrete demonstration, progressive hints, likely misconceptions and responses, a deliberately revealed worked solution, and a fresh transfer problem with its own answer. Derive all quantities and solutions from their corresponding questions. See [Parent Coach](parent-coach.md) for legacy guide coverage and local evidence behavior.
 
 Keep the scheduled break after Chapter 1’s third stop optional and parent-disableable. Keep the on-demand break available where specified. Allow skipping, flexible pacing and a seated alternative. Avoid enforced timers, cameras and exercise verification. Preserve the response and workspace. Keep movement separate from math outcomes. The duration in an approved kit is a design choice.
+
+For individually authorized gameplay revisions, use the [interaction standard](gameplay-interaction-standard.md) and [child-facing language guidance](child-facing-language.md). Proposed replacement dialogue requires owner approval. A blank equation may appear before submission where the approved presentation calls for it; the solved answer remains hidden except through deliberate instruction.
