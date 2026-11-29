@@ -176,3 +176,33 @@
   .bridge-frame { --frame-height: max(120px, calc(100svh - 8rem)); }
   .bridge-story, .bridge-equality { gap: .4rem; }
 }
+
+/* Keep the story dialogue within the illustrated bridge scene. */
+.bridge-story {
+  grid-template: 'art' auto 'actions' auto / minmax(0, 1fr);
+}
+.bridge-stage .bridge-story .grove-bubble-zone {
+  position: absolute;
+  z-index: 4;
+  top: 3%;
+  left: auto;
+  right: 4%;
+  width: min(48%, 28rem);
+}
+@media (orientation: portrait) {
+  .bridge-stage .bridge-story .grove-bubble-zone {
+    top: 2%;
+    left: 4%;
+    right: auto;
+    width: 92%;
+  }
+  .bridge-story .bridge-frame {
+    --frame-height: clamp(250px, calc(100svh - 12rem), 49rem);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .bridge-stage .bridge-story .grove-bubble-zone {
+    width: min(55%, 23rem);
+    top: 2%;
+  }
+}
