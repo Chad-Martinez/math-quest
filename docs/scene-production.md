@@ -16,6 +16,18 @@ Give each mathematical challenge distinctive objects and interactions. Consecuti
 
 Make each solution advance the central mission by removing an obstacle, discovering a clue, or changing the game world. A celebration can accompany that consequence.
 
+## Design review guard
+
+Before marking scene work ready for review, assess the actual rendered result against the written specification, approved artwork, approval register and relevant neighboring scenes. Apply each check to the affected story, learning and transition states; record approved scene-specific exceptions rather than forcing every screen into one layout.
+
+1. **Composition and layers:** Where a full-screen illustrated story is specified, verify the environment reaches every viewport edge and navigation, characters, dialogue and actions sit over the intended artwork. Check intentional crops, landmarks, character grounding and speaker association. Learning screens may use a different approved composition.
+2. **Interaction and attention:** Check readable dialogue, one clear primary action, visible controls, touch targets, safe areas, no unintended scrolling or overlap, reduced motion and optional narration. Inspect meaningful intermediate and completion states, not only the arrival screen.
+3. **Orientation and comparison:** Capture iPad portrait and landscape and representative phone portrait and landscape; include desktop where relevant. Compare each affected state to approved references and comparable approved scenes. Inspect animation sequences separately when changed. Note deviations and provisional or low-resolution artwork.
+4. **Independent review:** Have a reviewer who did not implement the change inspect the specification, rendered evidence and diff when available. If delegation is unavailable or not authorized, perform a separate review pass after implementation without relying on the implementer's summary; label it as self-review. Neither kind of review replaces the owner's approval.
+5. **Evidence and disposition:** Include a concise table in the PR or handoff: `standard | evidence (state, viewport and screenshot or test) | pass / fail / approved exception / not verified`. Report unresolved failures and missing evidence explicitly. Keep the change in draft until required failures are fixed or the owner approves a concrete exception. Never describe untested physical devices as tested. Approval and publication remain separate decisions.
+
+Use the [automated story layout guard](testing.md#illustrated-story-layout-guard) where applicable. Passing geometry assertions is not proof of visual quality, correct stacking in every state, creative approval or physical-device acceptance.
+
 ## Animation and state
 
 Record each sequence’s trigger, target, frames or start and end pose, anchors, delay, duration, easing, completion, cancellation and reduced-motion outcome. Use the kit’s timing. For example, Scene 03 uses four walk frames at roughly 8–10 fps and path travel at roughly 1.2–1.6 seconds. Those choices belong to that scene.
