@@ -53,11 +53,13 @@ export function readBerryBeat(attempt, saved, question) {
     result.line = Math.max(0, Math.min(raw.line, count - 1));
   }
   result.mistakes = Number.isSafeInteger(raw.mistakes) && raw.mistakes >= 0 ? raw.mistakes : 0;
-  const limit = result.phase === 'missing' ? question.values.missing + 1 : question.values.total;
+  const limit = result.phase === 'missing' ? 6 : question.values.total;
   if (Array.isArray(raw.moved)) {
     result.moved = [...new Set(raw.moved.filter(id => Number.isInteger(id) && id >= 0 && id < limit))];
   }
   result.tools = raw.tools === true;
+  if (['closed', 'model', 'line', 'draw'].includes(raw.view)) result.view = raw.view;
+  if (typeof raw.sketch === 'string' && raw.sketch.length <= 1000000 && /^data:image\/png;base64,/.test(raw.sketch)) result.sketch = raw.sketch;
   if (result.phase === 'missing') {
     if (raw.numberLine === true) result.numberLine = true;
     if (Number.isInteger(raw.jumps)) result.jumps = Math.max(0, Math.min(raw.jumps, question.values.missing));

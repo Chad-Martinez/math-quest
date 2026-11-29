@@ -360,3 +360,43 @@
     left: auto;
   }
 }
+
+/* Opt-in gameplay presentation; narrative screens and other stops retain their layouts. */
+.grove-stage .gameplay-v2 {
+  width: 100%; max-width: none; margin: 0; padding: .45rem max(var(--gutter), env(safe-area-inset-right)) max(.65rem, env(safe-area-inset-bottom));
+  min-height: calc(100svh - 7rem); border: 0; border-radius: 0; background: transparent;
+  grid-template-columns: minmax(175px, 25%) minmax(0, 1fr);
+  grid-template-areas: 'characters task' 'characters board' 'response response';
+  grid-template-rows: auto 1fr auto; gap: .45rem .8rem; align-content: stretch;
+}
+.gameplay-v2 .gameplay-characters { grid-area: characters; position: relative; align-self: stretch; min-height: 290px; }
+.gameplay-brachio { position: absolute; width: 100%; max-height: 90%; object-fit: contain; bottom: 8%; left: -8%; }
+.gameplay-trex { position: absolute; width: 52%; max-height: 48%; object-fit: contain; bottom: 1%; right: 0; }
+.grove-stage .gameplay-v2 :is(.grove-task,.grove-work-board,.grove-response) { box-shadow: none; border: 0; background: #fff5ddea; padding: .6rem .9rem; }
+.grove-stage .gameplay-v2 .grove-task { border-radius: 1rem 1rem 0 0; padding-bottom: .2rem; }
+.grove-stage .gameplay-v2 .grove-work-board { border-radius: 0 0 1rem 1rem; padding-top: .2rem; min-height: 0; }
+.grove-stage .gameplay-v2 .grove-response { border-radius: 1rem; }
+.gameplay-v2 .grove-task h2 { margin: .2rem 0; font-size: clamp(1.25rem, 2.2vw, 2rem); }
+.gameplay-context { margin: .2rem 0; }
+.gameplay-v2 .grove-equation { margin: .2rem 0; }
+.gameplay-v2 .grove-previous-equation { margin: .2rem 0; }
+.gameplay-v2 .grove-model { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+.gameplay-v2 .grove-group { display: grid; grid-template-columns: minmax(90px, 17%) 1fr; align-items: center; gap: .4rem; padding: .2rem .5rem; border: 0; }
+.gameplay-v2 .grove-group h3 { margin: 0; }
+.gameplay-v2 .grove-group .grove-grid { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .1rem; }
+.gameplay-v2 .grove-group[data-group=basket] { position: relative; min-height: 115px; isolation: isolate; background: #f8e8bd; }
+.gameplay-v2 .grove-model-basket-art { position: absolute; z-index: -1; height: 100%; width: 78%; max-width: none; object-fit: fill; left: 21%; opacity: .65; }
+.gameplay-v2 .grove-model-status { margin: 0; }
+.gameplay-more summary { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; align-items: center; }
+.gameplay-more .grove-tools { margin-bottom: .5rem; }
+.gameplay-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.gameplay-actions .grove-form { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem; }
+.gameplay-actions .chapter-listen { margin: 0; }
+.gameplay-confirmation { font-weight: 800; }
+@media (max-width: 720px), (orientation: landscape) and (max-height: 520px) {
+  .grove-stage .gameplay-v2 { grid-template-columns: minmax(0,1fr); grid-template-areas: 'characters' 'task' 'board' 'response'; min-height: 0; }
+  .gameplay-v2 .gameplay-characters { min-height: 145px; }
+  .gameplay-brachio { width: 40%; max-height: 145px; left: 4%; bottom: 0; }
+  .gameplay-trex { width: 25%; max-height: 115px; right: 15%; bottom: 0; }
+  .gameplay-v2 .grove-group { grid-template-columns: 1fr; }
+}

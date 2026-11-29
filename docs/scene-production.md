@@ -10,6 +10,10 @@
 
 Layer approved environment, sprites, props and semantic controls. Use actual HTML for dialogue and actions. Preserve character proportions and feet or waterline. Use supplied orientation variants and keep focal landmarks, controls and safe areas visible. Highlight a baked-in prop in place. Report differences from approved art, including crops, overlaps and visual compromises.
 
+For gameplay UX v2 scenes, prioritize tablet landscape, support tablet portrait and desktop, and provide a functional phone fallback. Present one current question with concise context, a secondary way to read the full original problem, consistent bottom actions, optional tools and explicit answer submission. Retain each scene's approved learning supports and personalization. Apply this layout only to scenes authorized for migration; current scene specifications and the owner's explicit instructions take precedence over general guidance.
+
+Inspect original character sprite transparency against light, dark and actual backgrounds. Report embedded ground, vegetation, footprints, blur or residue; prepare independent shadows and consistent foot anchors where approved assets permit. Maintain environmental continuity and show a meaningful change in the illustrated world after a solution. Keep moving layers independent, finite and skippable, with reduced-motion alternatives.
+
 Show one approved dialogue segment at a time. **Listen** speaks that segment on request and can stop or replay it. Keep the text usable when speech is unavailable. Cancel obsolete narration on advance, exit or reset. Maintain predictable focus and provide alternatives to drag. Follow the [educational requirements](educational-requirements.md) for interactive math and parent guidance.
 
 Give each mathematical challenge distinctive objects and interactions. Consecutive challenges may repeat a mechanic when the sequence serves an explicit instructional purpose.

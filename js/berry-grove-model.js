@@ -27,17 +27,12 @@ export function createBerryModel({ question, step, current, change, el, button, 
   const sources = combine ? [group('Red berries', 'red'), group('Blue berries', 'blue')]
     : [group('Extra berries', 'extras')];
   const basket = group(combine ? 'Together in the basket' : 'Fill the basket', 'basket');
-  const slots = [];
   if (!combine) {
-    for (let index = 0; index <= target; index++) {
-      const slot = el('span', { className: 'grove-slot', 'aria-hidden': 'true' });
-      if (index === target) slot.dataset.overflow = '';
-      slots.push(slot);
-    }
     const known = berryUnits({ el, picture }, red, 'red').concat(berryUnits({ el, picture }, blue, 'blue'));
-    known.forEach((piece, index) => slots[index].append(piece));
-    basket.grid.append(...slots);
+    basket.grid.append(...known);
   }
+  basket.section.classList.add('grove-illustrated-basket');
+  basket.section.prepend(picture(groveArt + 'basket-empty.png', 'grove-model-basket-art', ''));
   const status = el('p', { className: 'grove-model-status', role: 'status' });
   const undo = button('Undo', () => move(current().at(-1)), 'chapter-secondary');
   const reset = button('Reset model', () => {
@@ -47,7 +42,7 @@ export function createBerryModel({ question, step, current, change, el, button, 
   }, 'chapter-secondary');
   model.append(status, el('div', { className: 'chapter-actions grove-tool-actions' }, undo, reset));
 
-  const buttons = Array.from({ length: combine ? total : missing + 1 }, (_, index) => {
+  const buttons = Array.from({ length: combine ? total : 6 }, (_, index) => {
     const color = combine && index < red ? 'red' : 'blue';
     const control = button('', () => move(index), 'grove-piece');
     control.dataset.color = color;
@@ -71,18 +66,14 @@ export function createBerryModel({ question, step, current, change, el, button, 
     sources.forEach(({ grid }, index) => grid.replaceChildren(fragments[index]));
     if (combine) basket.grid.replaceChildren(joined);
     else {
-      slots.slice(total).forEach((slot, index) => {
-        const piece = buttons[moved[index]];
-        slot.replaceChildren(...(piece ? [piece] : []));
-        if (piece) slot.removeAttribute('aria-hidden');
-        else slot.setAttribute('aria-hidden', 'true');
-      });
+      const known = berryUnits({ el, picture }, red, 'red').concat(berryUnits({ el, picture }, blue, 'blue'));
+      basket.grid.replaceChildren(...known, joined);
     }
     undo.disabled = reset.disabled = moved.length === 0;
-    status.textContent = combine ? (moved.length === 0 ? 'Tap or drag the berries into the basket.'
-      : moved.length === total ? 'Count both groups together.' : 'Move berries from both groups.')
-      : moved.length === 0 ? 'Add berries to the empty spaces.' : moved.length > missing ? 'One berry is outside the basket. Try taking it back.'
-        : moved.length === missing ? 'The basket is full. Count only the berries you added.' : 'Keep adding berries to fill the basket.';
+    status.textContent = combine ? (moved.length === 0 ? 'Tap or drag berries into the basket.'
+      : 'Count the berries in the basket.')
+      : moved.length > missing ? 'There are more berries than the target. Try taking one back.'
+        : 'Move extra berries into the basket. Count how many you added.';
   }
 
   function move(index) {

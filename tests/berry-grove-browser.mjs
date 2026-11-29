@@ -23,7 +23,7 @@ const question = (page, step) => page.getByRole('heading', { name: berryChalleng
 
 async function at(page, phase, line = 0) {
   await grove(page).and(page.locator(`[data-beat="${phase}"][data-line="${line}"]`)).waitFor();
-  assert.equal(await page.locator('.grove-line').count(), 1);
+  if (!['combine', 'missing'].includes(phase)) assert.equal(await page.locator('.grove-line').count(), 1);
 }
 async function check(page, answer) {
   await digits(page).fill(String(answer));
@@ -124,7 +124,7 @@ try {
   assert.equal(await page.evaluate(() => window.groveAudio.cancellations), 1);
   await question(page, 0).waitFor();
   assert.equal(await page.locator('.grove-equation').textContent(), '5 + 7 = □');
-  assert.equal(await page.locator('.grove-model').isVisible(), false);
+  assert.equal(await page.locator('.grove-model').isVisible(), true);
   await capture(page, '03-combine-collapsed-ipad-landscape');
   await check(page, '');
   await check(page, '1.5');
@@ -138,7 +138,6 @@ try {
   await press(page, 'Another hint');
   await press(page, 'Another hint');
   await capture(page, '03-progressive-hints');
-  await press(page, 'Math tools');
   const red = page.getByRole('region', { name: 'Red berries' });
   const basket = page.getByRole('region', { name: 'Together in the basket' });
   assert.equal(await red.getByRole('button').count(), 5);
@@ -206,23 +205,29 @@ try {
   await press(page, 'Continue');
   await at(page, 'missing');
   assert.equal(await page.locator('.grove-equation').textContent(), '12 + □ = 16');
-  assert.match(await page.locator('.grove-problem').textContent(), /5 red berries and 7 blue berries/);
-  assert.equal(await page.locator('.chapter-known').textContent(), 'In your basket: 12 berries.');
+  assert.match(await page.locator('.gameplay-context').textContent(), /12 berries.*16/);
+  await page.locator('.gameplay-more summary').click();
+  await press(page, 'Whole story');
+  assert.match(await page.getByRole('dialog', { name: 'Whole story' }).textContent(), /5 red berries and 7 blue berries/);
+  await press(page.getByRole('dialog', { name: 'Whole story' }), 'Close');
   await check(page, 12);
   assert.match(await page.locator('#chapter-feedback').textContent(), /already have/);
   await check(page, 16);
   assert.match(await page.locator('#chapter-feedback').textContent(), /altogether/);
-  await press(page, 'Number line');
+  const hiddenLineControl = page.locator('.gameplay-more').getByText('Number line', { exact: true });
+  assert.equal(await hiddenLineControl.isVisible(), false);
+  await hiddenLineControl.evaluate(control => control.click());
   await button(page, '13').click();
   await page.reload();
   await press(page, 'Continue Adventure');
   assert.equal(await page.locator('.number-line-jumps .jumped').count(), 1);
+  await page.locator('.gameplay-more summary').click();
   await press(page, 'Math tools');
-  assert.equal(await page.locator('.grove-slot .grove-unit').count(), 12);
+  assert.equal(await page.locator('[data-group=basket] .grove-unit').count(), 12);
   for (let index = 0; index < 5; index++) {
     await page.getByRole('region', { name: 'Extra berries' }).getByRole('button').first().click();
   }
-  assert.equal(await page.locator('.grove-slot[data-overflow] button').count(), 1);
+  assert.equal(await page.locator('[data-group=basket] button').count(), 5);
   await press(page, 'Undo');
   await capture(page, '04-missing-ipad-landscape');
   await check(page, 4);
@@ -246,8 +251,7 @@ try {
   await capture(portrait.page, '03-verified-total-phone-portrait');
   await press(portrait.page, 'Continue');
   await capture(portrait.page, '04-missing-phone-portrait');
-  await press(portrait.page, 'Math tools');
-  assert.equal(await portrait.page.locator('.grove-slot .grove-unit').count(), 12);
+  assert.equal(await portrait.page.locator('[data-group=basket] .grove-unit').count(), 12);
   await capture(portrait.page, '04-missing-tools-phone-portrait');
   await check(portrait.page, 4);
   assert.equal((await saved(portrait.page)).run.outcomes[0], 'independent');
