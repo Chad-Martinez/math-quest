@@ -131,19 +131,38 @@ export function createTriceratopsBridge(options) {
     stage.append(story);
     sceneArt.append(trex, trike, dialogue());
 
+    const layout = matchMedia('(orientation: portrait)');
+    const actors = [trex, trike];
+    const image = sceneArt.querySelector('.bridge-landscape');
+    // Map artwork coordinates into the viewport after object-fit: cover crops it.
+    function project([x, y]) {
+      const width = sceneArt.clientWidth;
+      const height = sceneArt.clientHeight;
+      const ratio = frameRatios[beat.background.split('-')[0]][layout.matches ? 1 : 0];
+      const renderedWidth = Math.max(width, height * ratio);
+      const renderedHeight = renderedWidth / ratio;
+      return [(x * renderedWidth - (renderedWidth - width) / 2) / width,
+        (y * renderedHeight - (renderedHeight - height) / 2) / height];
+    }
     const place = (sprite, points, useEnd) => {
-      const [x, y] = useEnd ? points.end : points.arrival;
+      const [x, y] = project(useEnd ? points.end : points.arrival);
       sprite.style.left = x * 100 + '%';
       sprite.style.top = y * 100 + '%';
     };
-    const layout = matchMedia('(orientation: portrait)');
-    const actors = [trex, trike];
     function ground() {
       const anchors = tracks[layout.matches ? 'portrait' : 'landscape'];
+      const width = sceneArt.clientWidth;
+      const height = sceneArt.clientHeight;
+      const ratio = frameRatios[beat.background.split('-')[0]][layout.matches ? 1 : 0];
+      sceneArt.style.setProperty('--bridge-art-scale', Math.max(width, height * ratio) / width);
       actors.forEach((sprite, index) => place(sprite,
         { end: anchors.end[index], arrival: anchors.arrival[index] }, repaired));
     }
     layout.addEventListener('change', () => { cancelMotion(); ground(); }, { signal });
+    const resize = new ResizeObserver(ground);
+    resize.observe(sceneArt);
+    signal.addEventListener('abort', () => resize.disconnect(), { once: true });
+    image.addEventListener('load', ground, { signal });
     ground();
 
     const walking = [1, 2, 3, 4].map(index => trexArt + 'trex-walk-' + index + '.png');
@@ -167,8 +186,8 @@ export function createTriceratopsBridge(options) {
     animate(sceneArt.firstElementChild, [{ opacity: .65 }, { opacity: 1 }], { duration: timing['repair-transition'] });
     const movement = actors.map((sprite, index) => {
       const delay = index * 250;
-      const [startX, startY] = path.start[index];
-      const [endX, endY] = path.end[index];
+      const [startX, startY] = project(path.start[index]);
+      const [endX, endY] = project(path.end[index]);
       const frames = index === 0 ? walking : ['idle', 'greeting'].map(pose => bridgeArt + 'triceratops-' + pose + '.png');
       walkFrames(sprite, frames, timing.crossing, delay);
       return animate(sprite, [{ left: startX * 100 + '%', top: startY * 100 + '%' },
