@@ -214,7 +214,9 @@ try {
   assert.match(await page.locator('#chapter-feedback').textContent(), /already have/);
   await check(page, 16);
   assert.match(await page.locator('#chapter-feedback').textContent(), /altogether/);
-  await press(page, 'Number line');
+  const hiddenLineControl = page.locator('.gameplay-more').getByText('Number line', { exact: true });
+  assert.equal(await hiddenLineControl.isVisible(), false);
+  await hiddenLineControl.evaluate(control => control.click());
   await button(page, '13').click();
   await page.reload();
   await press(page, 'Continue Adventure');

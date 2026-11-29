@@ -202,6 +202,8 @@ export function createBerryGrove(options) {
       },
     }) : null;
     const chooseLine = step ? action('Number line', () => select(numberLine.hidden ? 'line' : 'closed'), 'chapter-secondary') : null;
+    // Preserve the current release choice to hide number-line entry points.
+    if (chooseLine) chooseLine.hidden = true;
     function select(view) {
       selected = view;
       update({ berry: { ...readAttempt().berry, view, tools: view === 'model', numberLine: view === 'line' } });
