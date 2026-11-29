@@ -6,6 +6,14 @@ Run `npm test` from the repository root. Tests sample 24,500 generated questions
 
 Use the [Chapter 1 checklist](chapter-1.md) for the active Pages release and the [Welcome](scene-01.md), [Missing Egg](scene-02.md), [Adventure Map](scene-03.md), [Berry Grove](scene-04.md), [Velociraptor Trail](scene-05.md), [Triceratops Bridge](scene-06.md), [Wiggle Meadow](scene-07.md) and [Crystal Lagoon](scene-08.md) checks for individual scenes. A scene review should identify the browser, emulated viewport or physical device, reference comparison and remaining checks.
 
+## Illustrated story layout guard
+
+`tests/design-layout-browser.mjs` checks the approved full-screen Berry Grove arrival at iPad and phone portrait and landscape sizes. It asserts that the background covers the viewport, navigation is within its bounds, the primary action remains visible and the page does not overflow. It also deliberately shortens the background to verify the guard detects that regression. The guard is explicitly scoped to that story state; it does not impose the composition on learning views or all scenes.
+
+Serve the repository under `/math-quest/` and run `CHAPTER_URL=http://127.0.0.1:8428/math-quest/ PLAYWRIGHT_MODULE=/path/to/playwright CHAPTER_BROWSER_PATH=/path/to/chromium node tests/design-layout-browser.mjs`. Set `CHAPTER_BROWSER=webkit` and an appropriate browser path to run WebKit when installed. As additional scenes receive full-screen fixes, extend coverage deliberately with their actual scene selectors and states. Inspect screenshots against approved references as required by the [design review guard](scene-production.md#design-review-guard); geometry alone does not establish visual fidelity or stacking order.
+
+Set `CHECK_BRIDGE_STORY=1` to run the same guard for the Triceratops Bridge arrival. This is opt-in until the separate full-screen bridge fix is merged; the current main-branch bridge layout is expected to fail it. Point `CHAPTER_URL` at the bridge development preview to test that fix.
+
 ## Legacy manual iPad acceptance checklist
 
 The following sections exercise the older seven-world build. Run it locally with the [legacy release flag](release-scope.md) enabled in a development checkout.
