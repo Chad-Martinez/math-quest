@@ -56,7 +56,7 @@ export function createCrystalLagoon(options) {
     await Promise.allSettled([...stage.querySelectorAll('img')].map(img => img.decode()));
     if (!signal.aborted && !motion.matches && request === motionRequest) play();
   }
-  const primary = (label, handler) => action(label, handler, 'welcome-primary grove-primary');
+  const primary = (label, handler) => action(label, handler, `welcome-primary grove-primary${label === 'Continue' ? ' dialogue-continue' : ''}`);
   const secondary = (label, handler) => action(label, handler, 'chapter-secondary');
   const copy = text => lagoonCopy(text, question.values);
 
@@ -135,6 +135,7 @@ export function createCrystalLagoon(options) {
       scene.dispose();
       exit(motion.matches ? 0 : timing.departure);
     }));
+    controls.prepend(dialogue.querySelector('.chapter-listen'));
     if (phase === 'reveal' && line === 0) {
       panel.append(addBackdrop(lagoonBeats.reveal.backgrounds, 'lagoon-discovery', 'Mosasaurus found an underwater passage.'));
     }
@@ -227,7 +228,7 @@ export function createCrystalLagoon(options) {
     stage.append(cast);
     const task = el('div', { className: 'grove-task' }, el('p', { className: 'chapter-kicker' }, 'Find the fewest crystals'),
       el('p', { className: 'grove-problem' }, question.context),
-      el('h2', { id: 'chapter-question', tabindex: '-1', 'data-focus-beat': '' }, question.prompts[0]), listen(question.story, { label: 'Listen' }));
+      el('h2', { id: 'chapter-question', tabindex: '-1', 'data-focus-beat': '' }, question.prompts[0]));
     const work = el('div', { className: 'grove-work-board' });
     const workspace = el('div', { className: 'grove-learning lagoon-learning' }, task, work);
     const { board } = makeModel(false);
@@ -282,7 +283,7 @@ export function createCrystalLagoon(options) {
       if (checkAnswer(question, value)) return;
       showFeedback();
     }, { signal });
-    workspace.append(el('div', { className: 'grove-response' }, form, feedback,
+    workspace.append(el('div', { className: 'grove-response' }, el('div', { className: 'chapter-answer-controls' }, listen(question.story, { label: 'Listen' }), form), feedback,
       el('div', { className: 'chapter-actions grove-guidance' }, hintControl, help, move), hint));
     stage.append(workspace);
     select('model');

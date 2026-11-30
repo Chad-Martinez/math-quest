@@ -50,7 +50,7 @@ export function createTriceratopsBridge(options) {
 
   motion.addEventListener('change', () => { if (motion.matches) cancelMotion(); }, { signal });
 
-  const primary = (label, handler) => action(label, handler, 'welcome-primary grove-primary');
+  const primary = (label, handler) => action(label, handler, `welcome-primary grove-primary${label === 'Continue' ? ' dialogue-continue' : ''}`);
   const read = () => readAttempt().bridge;
   const copy = text => bridgeCopy(text, question.values);
 
@@ -130,6 +130,7 @@ export function createTriceratopsBridge(options) {
     story.append(controls);
     stage.append(story);
     sceneArt.append(trex, trike, dialogue());
+    controls.prepend(sceneArt.querySelector('.chapter-listen'));
 
     const layout = matchMedia('(orientation: portrait)');
     const actors = [trex, trike];
@@ -211,6 +212,7 @@ export function createTriceratopsBridge(options) {
       el('div', { className: 'bridge-results' }, el('p', { className: 'grove-equation' }, question.equations[0]), board),
       el('div', { className: 'bridge-story-actions' }, primary(beat.primaryAction, () => go('crossing'))));
     stage.append(success);
+    success.querySelector('.bridge-story-actions').prepend(success.querySelector('.chapter-listen'));
     if (repairFrom === undefined || motion.matches) return;
     pendingRepair = requestAnimationFrame(() => {
       pendingRepair = undefined;
@@ -228,7 +230,7 @@ export function createTriceratopsBridge(options) {
       el('div', { className: 'grove-learning-speaker' },
         picture(bridgeArt + beat.triceratops + '.png', 'grove-thinking-brachio', 'Triceratops'),
         el('div', {}, el('p', { className: 'grove-problem' }, question.context),
-          el('h2', { id: 'chapter-question', tabindex: '-1', 'data-focus-beat': '' }, question.prompts[0]), listen(question.story, { label: 'Listen' }))));
+          el('h2', { id: 'chapter-question', tabindex: '-1', 'data-focus-beat': '' }, question.prompts[0]))));
 
     const { board } = createBridgeModel({ ...options, action, animate, timing, signal,
       values: question.values, read, update: (changes, support) => save(changes, support ? 'tools' : undefined) });
@@ -298,7 +300,7 @@ export function createTriceratopsBridge(options) {
       help.hidden = read().mistakes < 2;
     }, { signal });
     help.hidden = read().mistakes < 2;
-    workspace.append(el('div', { className: 'grove-response' }, form, feedback,
+    workspace.append(el('div', { className: 'grove-response' }, el('div', { className: 'chapter-answer-controls' }, listen(question.story, { label: 'Listen' }), form), feedback,
       el('div', { className: 'chapter-actions grove-guidance' }, hintControl, help, move), hint));
     stage.append(workspace);
     select('model');

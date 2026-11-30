@@ -1,3 +1,4 @@
+import { createNarration } from './narration.js';
 import { buildCoachGuide } from './coach.js';
 import { connectCoach } from './coach-panel.js';
 import { buildChart, buildModel } from './manipulatives.js';
@@ -17,7 +18,6 @@ let storage;
 try { storage = window.localStorage; } catch { /* Browser storage can be disabled. */ }
 let progress = readProgress(storage);
 let unsavedProgress = false;
-const speech = window.speechSynthesis;
 const pad = byId('pad');
 const ink = pad.getContext('2d');
 let world;
@@ -25,7 +25,6 @@ let session;
 let lesson;
 let activeReview;
 let step;
-let utterance;
 let pointer;
 let workspace;
 let modelExampleComplete = false;
@@ -53,11 +52,24 @@ function persist(next) {
   return !unsavedProgress;
 }
 
-function stopReading() {
-  utterance = null;
-  speech?.cancel();
-  byId('read-label').textContent = 'Listen';
-}
+const { listen, stopSpeech: stopReading } = createNarration({
+  el: (tag, options = {}, ...children) => {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(options)) {
+      if (key === 'className') node.className = value;
+      else node.setAttribute(key, value);
+    }
+    node.append(...children);
+    return node;
+  },
+  button: (label, action, className) => {
+    const control = element('button', label, className);
+    control.type = 'button';
+    control.addEventListener('click', action);
+    return control;
+  },
+  lang: 'en', rate: .85, onSpeak: () => session.markSupport('narration'),
+});
 
 function show(screen) {
   stopReading();
@@ -403,32 +415,11 @@ byId('next').addEventListener('click', () => {
   show('finish');
 });
 
-byId('read').addEventListener('click', () => {
-  if (utterance) {
-    stopReading();
-    return;
-  }
-  if (!speech || !window.SpeechSynthesisUtterance) {
-    byId('feedback').textContent = 'This browser does not support read aloud.';
-    return;
-  }
+byId('read').replaceWith(listen(() => {
   const question = session.current;
   const checkpoint = question.intermediate[step];
-  const spoken = [question.prompt, checkpoint?.prompt, ...(question.choices ?? [])].filter(Boolean).join(' ');
-  const active = new SpeechSynthesisUtterance(spoken.replaceAll('□', 'blank').replaceAll('−', ' minus ').replaceAll('+', ' plus ').replaceAll('=', ' equals '));
-  active.lang = 'en';
-  active.rate = .85;
-  active.onend = active.onerror = () => {
-    if (utterance !== active) return;
-    utterance = null;
-    byId('read-label').textContent = 'Listen';
-  };
-  utterance = active;
-  speech.cancel();
-  speech.speak(active);
-  session.markSupport('narration');
-  byId('read-label').textContent = 'Stop';
-});
+  return [question.prompt, checkpoint?.prompt, ...(question.choices ?? [])].filter(Boolean).join(' ');
+}));
 
 ink.lineWidth = 5;
 ink.lineCap = 'round';

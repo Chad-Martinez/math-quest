@@ -1,3 +1,4 @@
+import { createNarration } from './narration.js';
 import { createWiggleMeadow } from './wiggle-meadow.js';
 import { clearMovementWorkspace, restoreMovementWorkspace, saveMovementWorkspace, takeMovementWorkspace } from './movement-workspace.js';
 import { meadowGuide } from './wiggle-meadow-content.js';
@@ -32,7 +33,6 @@ try { storage = window.localStorage; } catch { /* Storage may be disabled. */ }
 let progress = readChapter(storage);
 let questions = progress.run ? chapterQuestions(progress.run.seed) : [];
 let practiceRun;
-let currentUtterance;
 let intro = true;
 let dialogCount = 0;
 
@@ -76,61 +76,7 @@ function write(next) {
   }
 }
 
-function stopSpeech() {
-  if (!currentUtterance) return;
-  const active = currentUtterance;
-  currentUtterance = null;
-  active.finish();
-  window.speechSynthesis?.cancel();
-}
-
-function listen(text, { label = 'Listen' } = {}) {
-  const notice = el('span', { className: 'chapter-speech-status', role: 'status' });
-  const control = button(label, () => {
-    if (currentUtterance?.control === control) {
-      stopSpeech();
-      return;
-    }
-    stopSpeech();
-    const speech = window.speechSynthesis;
-    if (!speech || !window.SpeechSynthesisUtterance) {
-      notice.textContent = 'Read aloud is unavailable in this browser.';
-      return;
-    }
-    const copy = (typeof text === 'function' ? text() : text)
-      .replaceAll('□', 'blank').replaceAll('−', ' minus ').replaceAll('+', ' plus ').replaceAll('=', ' equals ');
-    const utterance = new SpeechSynthesisUtterance(copy);
-    utterance.lang = 'en-US';
-    utterance.rate = .84;
-    const local = speech.getVoices?.().find(voice => voice.localService && voice.lang.startsWith('en'));
-    if (local) { utterance.voice = local; utterance.lang = local.lang; }
-    notice.textContent = '';
-    const active = { control, finish: () => {
-      clearTimeout(timer);
-      control.textContent = label;
-      control.setAttribute('aria-label', label);
-    } };
-    function failed() {
-      if (currentUtterance !== active) return;
-      stopSpeech();
-      notice.textContent = 'Could not play the audio. You can read the words on screen.';
-    }
-    const timer = setTimeout(failed, 6000);
-    currentUtterance = active;
-    control.textContent = 'Stop';
-    control.setAttribute('aria-label', 'Stop');
-    utterance.onstart = () => clearTimeout(timer);
-    utterance.onend = () => {
-      if (currentUtterance !== active) return;
-      currentUtterance = null;
-      active.finish();
-    };
-    utterance.onerror = failed;
-    try { speech.speak(utterance); } catch { failed(); }
-  }, 'chapter-secondary');
-  control.setAttribute('aria-label', label);
-  return el('span', { className: 'chapter-listen' }, control, notice);
-}
+const { listen, stopSpeech } = createNarration({ el, button });
 
 function dialog(title, content, trigger) {
   stopSpeech();
