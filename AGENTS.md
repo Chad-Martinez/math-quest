@@ -10,4 +10,4 @@ Math Quest is an illustrated, personalized math adventure for Harrison. Design f
 
 Use the [scene production standard](docs/scene-production.md) for visual, animation and delivery requirements and the [educational requirements](docs/educational-requirements.md) for learning work. Read the scoped instructions in `js/`, `css/`, `assets/` and `tests/` when working there.
 
-Berry Grove UX v2.1 gameplay is not authorized: await approval of all seven detailed visual references and final tokens, then separate implementation authorization. Documentation reconciliation alone grants neither.
+For new scenes use Full Scene Production; for existing scenes use Incremental Live UX Refinement only when explicitly authorized. Under the latter, implement one scoped fix, verify locally, stop for owner review, and record approved results before the next authorized fix. Provisional tokens and unreviewed renders are not approved standards. Berry Grove UX v2.1 Fix 02 is authorized for local review only; other fixes require separate authorization. See [scene production](docs/scene-production.md).

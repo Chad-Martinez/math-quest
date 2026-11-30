@@ -1,6 +1,6 @@
 # UX v2.1 documentation reconciliation
 
-Documentation-only audit against the UX v2.1 kit and repository `main` at `ca024d679e6e87b8bba79e9d4478bab7539f45d2`. The A+C direction is approved; the seven detailed Berry Grove references, final tokens, applicable replacement artwork and exact proposed copy remain pending. Neither this audit nor the published v2.0 implementation authorizes v2.1 gameplay. See [specification authority](specification-authority.md) and the [approval register](approval-register.md).
+Documentation-only audit against the UX v2.1 kit and repository `main` at `ca024d679e6e87b8bba79e9d4478bab7539f45d2`. The A+C direction is approved; the seven detailed Berry Grove references, final tokens, applicable replacement artwork and exact proposed copy remain pending. This audit and the published v2.0 implementation alone do not authorize v2.1 gameplay; the owner subsequently authorized Fix 02 for local live review. See [specification authority](specification-authority.md) and the [approval register](approval-register.md).
 
 ## Baseline reconciliation
 
@@ -26,7 +26,7 @@ The kit's `BASELINE_SHA256.json` describes its input sources, not necessarily th
 
 ## Remaining decisions before implementation
 
-1. Approve the seven detailed BG-01–BG-07 visual references and final tokens; confirm exact child-facing copy and timing.
+1. Review each separately authorized incremental fix locally; approve its rendered result and applicable tokens before treating them as final. Confirm exact child-facing copy and timing when affected.
 2. Resolve the Math tools default and number-line visibility against the earlier owner instructions; do not infer an override from a proposed mockup. Separately authorize any Crystal Lagoon visibility correction.
 3. Decide whether clean, approved Berry Grove artwork is available for a filled-basket cinematic without contradictory baked empty baskets. Inspect character sprite alpha and basket layering against approved assets.
 4. Specify how legacy saved instances requiring six extra berries can support the desired overshoot while conserving and preserving the saved problem.
