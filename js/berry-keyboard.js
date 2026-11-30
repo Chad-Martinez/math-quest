@@ -5,6 +5,7 @@ export function keepBerryAnswerVisible(field, form, signal) {
   let adjustedY = null;
   let adjustedForResize = false;
   let focusHeight = 0;
+  let smallestHeight = 0;
   let timer;
   let spacer;
 
@@ -31,29 +32,38 @@ export function keepBerryAnswerVisible(field, form, signal) {
     window.scrollBy({ top: delta, behavior: 'instant' });
     adjustedY = window.scrollY;
   }
-  field.addEventListener('focus', () => {
-    focusHeight = viewport?.height ?? document.documentElement.clientHeight;
-    adjustedForResize = false;
-    clearTimeout(timer);
-    timer = setTimeout(reveal, 120);
-  }, { signal });
-  field.addEventListener('blur', () => { clearTimeout(timer); timer = setTimeout(restore, 150); }, { signal });
-  viewport?.addEventListener('resize', () => {
-    if (document.activeElement !== field) return;
-    if (viewport.height < focusHeight - 80 && !adjustedForResize) {
-      adjustedForResize = true;
-      // A keyboard can cover the bottom of an otherwise fully visible page;
-      // temporary space gives the browser room to scroll the answer above it.
-      spacer = document.createElement('div');
-      spacer.setAttribute('aria-hidden', 'true');
+  function handleResize() {
+    if (!viewport || document.activeElement !== field) return;
+    if (viewport.height < focusHeight - 80) {
+      if (!spacer) {
+        spacer = document.createElement('div');
+        spacer.setAttribute('aria-hidden', 'true');
+        field.closest('.grove-stage')?.append(spacer);
+      }
       spacer.style.height = `${focusHeight - viewport.height}px`;
-      field.closest('.grove-stage')?.append(spacer);
-      clearTimeout(timer);
-      timer = setTimeout(reveal, 100);
+      // Keyboard animations can shrink the viewport in several steps. Recheck
+      // only when it gets smaller, not for every scroll while the learner types.
+      if (viewport.height < smallestHeight - 1) {
+        smallestHeight = viewport.height;
+        adjustedForResize = true;
+        clearTimeout(timer);
+        timer = setTimeout(reveal, 120);
+      }
     } else if (adjustedForResize && viewport.height >= focusHeight - 40) {
       restore();
       adjustedForResize = false;
+      smallestHeight = focusHeight;
     }
+  }
+  field.addEventListener('focus', () => {
+    focusHeight = Math.max(viewport?.height ?? 0, document.documentElement.clientHeight);
+    smallestHeight = focusHeight;
+    adjustedForResize = false;
+    clearTimeout(timer);
+    if (viewport && viewport.height < focusHeight - 80) handleResize();
+    else timer = setTimeout(reveal, 120);
   }, { signal });
+  field.addEventListener('blur', () => { clearTimeout(timer); timer = setTimeout(restore, 150); }, { signal });
+  viewport?.addEventListener('resize', handleResize, { signal });
   signal.addEventListener('abort', restore, { once: true });
 }

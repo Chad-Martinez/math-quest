@@ -401,6 +401,39 @@ try {
     document.querySelector('#chapter-answer').blur();
   });
   await keyboardPage.waitForFunction(() => window.scrollY < 4);
+  // iPad keyboards can resize the visual viewport in multiple animation steps.
+  await keyboardPage.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.querySelector('#chapter-answer').focus({ preventScroll: true });
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: 700 });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await keyboardPage.waitForTimeout(180);
+  await keyboardPage.evaluate(() => {
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: 400 });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await keyboardPage.waitForFunction(() => document.querySelector('#chapter-answer').getBoundingClientRect().bottom <= 388,
+    null, { timeout: 2000 });
+  await keyboardPage.evaluate(() => {
+    delete window.visualViewport.height;
+    window.visualViewport.dispatchEvent(new Event('resize'));
+    document.querySelector('#chapter-answer').blur();
+  });
+  await keyboardPage.waitForFunction(() => window.scrollY < 4);
+  // Some browsers report the smaller visual viewport before focus is delivered.
+  await keyboardPage.evaluate(() => {
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: 400 });
+    document.querySelector('#chapter-answer').focus({ preventScroll: true });
+  });
+  await keyboardPage.waitForFunction(() => document.querySelector('#chapter-answer').getBoundingClientRect().bottom <= 388,
+    null, { timeout: 2000 });
+  await keyboardPage.evaluate(() => {
+    delete window.visualViewport.height;
+    window.visualViewport.dispatchEvent(new Event('resize'));
+    document.querySelector('#chapter-answer').blur();
+  });
+  await keyboardPage.waitForFunction(() => window.scrollY < 4);
   await keyboardField.focus();
   await keyboardField.press('Enter');
   assert.notEqual(await keyboardPage.evaluate(() => document.activeElement?.id), 'chapter-answer');
