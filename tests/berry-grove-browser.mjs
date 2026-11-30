@@ -30,8 +30,8 @@ async function check(page, answer) {
   await press(page, 'Check Answer');
 }
 
-async function setup(viewport = ipad, { motion = 'reduce', scene = 'map', variant = 0, seed = 2026, support, resume } = {}) {
-  const context = await browser.newContext({ viewport, reducedMotion: motion, hasTouch: true });
+async function setup(viewport = ipad, { motion = 'reduce', scene = 'map', variant = 0, seed = 2026, support, resume, touch = true } = {}) {
+  const context = await browser.newContext({ viewport, reducedMotion: motion, hasTouch: touch });
   await context.addInitScript(({ key, fixture }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(fixture));
     window.groveAudio = { read: [], cancellations: 0 };
@@ -440,6 +440,28 @@ try {
   assert.equal(await keyboardField.inputValue(), '8');
   assert.ok(await keyboardPage.locator('#chapter-feedback').textContent());
   await keyboard.context.close();
+
+  // Some iPad browsers may overlay the keyboard without reporting a reduced viewport.
+  const overlay = await setup(ipad, { scene: 'supplies', resume: 'combine' });
+  await overlay.page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.querySelector('#chapter-answer').focus({ preventScroll: true });
+  });
+  await overlay.page.waitForFunction(() => document.querySelector('#chapter-answer').getBoundingClientRect().top <= 150,
+    null, { timeout: 2000 });
+  await overlay.page.evaluate(() => document.querySelector('#chapter-answer').blur());
+  await overlay.page.waitForFunction(() => window.scrollY < 4);
+  await overlay.context.close();
+
+  const desktopKeyboard = await setup(ipad, { scene: 'supplies', resume: 'combine', touch: false });
+  await desktopKeyboard.page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.querySelector('#chapter-answer').focus({ preventScroll: true });
+  });
+  await desktopKeyboard.page.waitForTimeout(450);
+  assert.equal(await desktopKeyboard.page.evaluate(() => window.scrollY), 0);
+  assert.equal(await desktopKeyboard.page.locator('.grove-stage > div[aria-hidden=true]').count(), 0);
+  await desktopKeyboard.context.close();
 
   const stable = await setup(phone, { scene: 'supplies', resume: 'combine' });
   const phoneBlue = stable.page.getByRole('region', { name: 'Blue berries' });
