@@ -34,6 +34,10 @@ On 2026-11-30, the owner confirmed approval of removing the illustrated basket f
 
 On 2026-11-30, the owner approved the locally reviewed Berry Grove gameplay character placement and berry interaction refinements (Fixes 05 and 05B) for merge and publication. The existing T-Rex idle and speaking sprites retain embedded ground patches and opaque light areas; phone grounding and physical iPad verification remain open. Deployment verification is separate.
 
+On 2026-11-30, the owner visually accepted Berry Grove Fix 06 for the intermediate success state, subject to the three consistency refinements specified with the Fix 07 request. Fix 07 and those refinements are authorized for local review only; owner acceptance and deployment are pending.
+
+The owner subsequently accepted the Fix 07B Step 2 equation, legend and instruction refinements and authorized applying the Step 1 celebration style to the solved Step 2 state. The owner requested merge and publication of these reviewed changes on 2026-11-30; separate visual acceptance of the Step 2 success presentation and deployment verification remain unrecorded.
+
 ## Berry Grove UX v2.1 deployment verification
 
 The Berry Grove question panel, workspace, grouping and control-bar refinements were merged in [PR 26](https://github.com/Chad-Martinez/math-quest/pull/26). GitHub Pages [successfully deployed merge commit 9e39185](https://github.com/Chad-Martinez/math-quest/actions/runs/46479582128) on 2026-11-30 UTC. The Berry Grove browser suite passed against the published site in Chromium with emulated tablet, phone and desktop viewports, covering gameplay, support, save/resume and simulated viewport changes. Physical iPad Safari, software keyboard and VoiceOver checks remain unrecorded.

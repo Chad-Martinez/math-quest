@@ -13,7 +13,7 @@ export function berryUnits({ el, picture }, count, color, className = '') {
   }, berryImage(picture, color)));
 }
 
-export function createBerryModel({ question, step, current, change, el, button, picture, animate, moveDuration, signal }) {
+export function createBerryModel({ question, step, current, change, el, button, picture, animate, moveDuration, signal, readOnly = false }) {
   const { red, blue, total, target, missing } = question.values;
   const combine = step === 0;
   const model = el('div', { className: 'grove-model' });
@@ -27,7 +27,10 @@ export function createBerryModel({ question, step, current, change, el, button, 
   }
   const sources = combine ? [group('Red berries', 'red'), group('Blue berries', 'blue')]
     : [group('Extra berries', 'extras')];
-  const basket = group(combine ? 'Altogether' : 'Berry collection', 'basket');
+  const basket = group('Altogether', 'basket');
+  if (!combine) basket.section.append(el('div', { className: 'grove-added-key' },
+    el('span', { className: 'grove-added-key-symbol', 'aria-hidden': 'true' }),
+    el('span', {}, 'Berries we added')));
   const status = el('p', { className: 'grove-model-status', role: 'status' });
   const undo = button('Undo', () => move(current().at(-1)), 'chapter-secondary');
   const reset = button('Reset', () => {
@@ -61,7 +64,7 @@ export function createBerryModel({ question, step, current, change, el, button, 
     control.append(berryImage(picture, color));
     const source = sources[combine && index >= red ? 1 : 0];
     dragTo(control, () => current().includes(index) ? source.section : basket.section, () => move(index),
-      () => !signal.aborted && model.isConnected, { signal });
+      () => !readOnly && !signal.aborted && model.isConnected, { signal });
     return control;
   });
 
@@ -71,6 +74,7 @@ export function createBerryModel({ question, step, current, change, el, button, 
     const joined = [];
     for (const [index, piece] of buttons.entries()) {
       const position = moved.indexOf(index);
+      piece.classList.toggle('grove-piece-added', !combine && position >= 0);
       piece.setAttribute('aria-label', `${position >= 0 ? 'Put back' : 'Move'} ${combine ? piece.dataset.color + ' ' : 'extra '}berry ${combine && index >= red ? index - red + 1 : index + 1}`);
       if (position < 0) sourcePieces[combine && index >= red ? 1 : 0].push(piece);
     }
@@ -94,11 +98,11 @@ export function createBerryModel({ question, step, current, change, el, button, 
     status.textContent = combine ? (moved.length === total ? 'Now count all your berries!'
       : 'Tap or drag to move the berries together.')
       : moved.length > missing ? 'There are more berries than the target. Try taking one back.'
-        : 'Move extra berries to the collection. Count how many you added.';
+        : 'Add more berries. Count the ones with gold rings!';
   }
 
   function move(index) {
-    if (index === undefined || signal.aborted) return;
+    if (readOnly || index === undefined || signal.aborted) return;
     const moved = current();
     const piece = buttons[index];
     const from = piece.getBoundingClientRect();
