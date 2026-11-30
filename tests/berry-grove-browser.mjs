@@ -67,6 +67,17 @@ async function capture(page, name, animations = 'disabled') {
   await page.screenshot({ path: join(images, name + '.png'), fullPage: true, animations });
 }
 
+async function checkQuestionPanel(page, step) {
+  const panel = page.locator('.berry-question-panel');
+  assert.equal(await panel.locator('.chapter-kicker').textContent(), `Step ${step + 1} of 2`);
+  assert.equal(await panel.locator('.berry-step-progress').count(), 0);
+  const heading = await panel.locator('h2').boundingBox();
+  const equation = await panel.locator('.grove-equation').boundingBox();
+  assert.ok(heading.x + heading.width <= equation.x, 'landscape question and equation occupy separate columns');
+  assert.ok(heading.y < equation.y + equation.height && equation.y < heading.y + heading.height,
+    'landscape question and equation align vertically');
+}
+
 async function greet(page, suffix, checkNarration = false) {
   await at(page, 'arrival');
   assert.equal(await page.locator('.grove-line').textContent(), berryDialogue.lines.arrival1.text);
@@ -124,6 +135,7 @@ try {
   assert.equal(await page.evaluate(() => window.groveAudio.cancellations), 1);
   await question(page, 0).waitFor();
   assert.equal(await page.locator('.grove-equation').textContent(), '5 + 7 = □');
+  await checkQuestionPanel(page, 0);
   assert.equal(await page.locator('.berry-question-panel .gameplay-context').count(), 0);
   assert.equal(await page.locator('.grove-model').isVisible(), true);
   await capture(page, '03-combine-collapsed-ipad-landscape');
@@ -206,6 +218,7 @@ try {
   await press(page, 'Continue');
   await at(page, 'missing');
   assert.equal(await page.locator('.grove-equation').textContent(), '12 + □ = 16');
+  await checkQuestionPanel(page, 1);
   assert.equal(await page.locator('.berry-question-panel .gameplay-context').count(), 0);
   assert.equal(await page.locator('.grove-previous-equation').textContent(), '5 + 7 = 12');
   await page.locator('.gameplay-more summary').click();

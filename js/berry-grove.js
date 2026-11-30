@@ -146,11 +146,7 @@ export function createBerryGrove(options) {
     const equation = el('p', { className: 'grove-equation', 'aria-label': `${verified ? 'Verified equation' : 'Equation with a blank'}: ${equationText.replace('□', 'blank')}` }, equationText);
     const context = step === 0 ? `We have ${values.red} red berries and ${values.blue} blue berries.`
       : `We have ${values.total} berries. We need ${values.target}.`;
-    const progress = el('span', { className: 'berry-step-progress', 'aria-hidden': 'true' },
-      el('span', { className: step ? 'is-complete' : 'is-current' }),
-      el('span', { className: step ? 'is-current' : 'is-pending' }));
-    task.append(el('div', { className: 'berry-step-header' },
-      el('p', { className: 'chapter-kicker' }, `Step ${step + 1} of 2`), progress), prompt, equation);
+    task.append(el('p', { className: 'chapter-kicker' }, `Step ${step + 1} of 2`), prompt, equation);
     if (step === 1) task.append(el('p', { className: 'grove-previous-equation' }, question.equations[0]));
     const wholeStory = action('Whole story', () => {
       const content = el('div', {}, el('p', {}, question.story), listen(question.story, { label: 'Listen to the story' }));
