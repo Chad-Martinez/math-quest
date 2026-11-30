@@ -124,6 +124,7 @@ try {
   assert.equal(await page.evaluate(() => window.groveAudio.cancellations), 1);
   await question(page, 0).waitFor();
   assert.equal(await page.locator('.grove-equation').textContent(), '5 + 7 = □');
+  assert.equal(await page.locator('.berry-question-panel .gameplay-context').count(), 0);
   assert.equal(await page.locator('.grove-model').isVisible(), true);
   await capture(page, '03-combine-collapsed-ipad-landscape');
   await check(page, '');
@@ -205,7 +206,8 @@ try {
   await press(page, 'Continue');
   await at(page, 'missing');
   assert.equal(await page.locator('.grove-equation').textContent(), '12 + □ = 16');
-  assert.match(await page.locator('.gameplay-context').textContent(), /12 berries.*16/);
+  assert.equal(await page.locator('.berry-question-panel .gameplay-context').count(), 0);
+  assert.equal(await page.locator('.grove-previous-equation').textContent(), '5 + 7 = 12');
   await page.locator('.gameplay-more summary').click();
   await press(page, 'Whole story');
   assert.match(await page.getByRole('dialog', { name: 'Whole story' }).textContent(), /5 red berries and 7 blue berries/);

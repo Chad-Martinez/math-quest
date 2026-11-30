@@ -28,7 +28,7 @@ The pending design and asset fields refer to full-scene revisions, including whe
 | --- | --- | --- |
 | Gameplay UX v2.0 A+C | Combined Concept A and C creative direction approved. | Visual implementation: changes requested, not accepted. Published via PR 21 and the Pages run linked above; publication is not visual acceptance. |
 | UX v2.1 documentation | Reconciliation authorized for a development branch. | Documentation review pending; no gameplay work or deployment authorized by this decision. |
-| UX v2.1 Berry Grove | Seven detailed state references and final visual tokens pending approval; proposed copy, timings and asset changes also await applicable approval. | Do not implement until those references and tokens are approved and implementation is separately authorized. No v2.1 deployment authorized. |
+| UX v2.1 Berry Grove | Seven detailed state references and final visual tokens pending approval; proposed copy, timings and asset changes also await applicable approval. | Owner selected incremental live UX refinement and authorized Fix 02 only for local implementation and review on 2026-11-30. References and tokens remain provisional; no visual acceptance, merge or v2.1 deployment is authorized. |
 
 ## Dialogue and narration revision
 

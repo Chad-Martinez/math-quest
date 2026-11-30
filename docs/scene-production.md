@@ -1,5 +1,11 @@
 # Scene production standard
 
+## Authorized workflows
+
+**Full Scene Production:** For new scenes, obtain creative design, storyboard, graphical asset and implementation specification approvals; verify visually, obtain owner acceptance, and obtain separate deployment authorization.
+
+**Incremental Live UX Refinement:** For an existing scene, begin only with an explicitly authorized, narrowly scoped specification. Implement that fix, render and verify it locally, stop for owner review, refine from feedback, and record the approved result in applicable standards. Start the next fix only when authorized. Proposed tokens are starting points, and neither they nor an unreviewed render are approved standards. After explicit owner acceptance, the render may become the authoritative visual reference. Seven state references and final tokens are not prerequisites for an individual authorized fix. All mathematical, educational, accessibility, progress, asset, testing and release safeguards remain in force.
+
 ## Before implementation
 
 1. Read the applicable agent instructions and [approval register](approval-register.md). Identify the authorized scene, approved kit revision, exact content and the existing entry, exit and resume behavior.
@@ -42,6 +48,6 @@ Use CSS, SVG or the Web Animations API where they fit the existing implementatio
 
 Run the suites applicable to the change. Capture meaningful settled states and dynamic sequences separately, compare the composition with the approved references, and report actual results, changed files, limitations and physical iPad checks. Include what the owner should review. Record decisions in the [approval register](approval-register.md). An approved development preview and a verified Pages deployment are separate records.
 
-## UX v2.1 authority and blocking gate
+## UX v2.1 authority and review
 
-Read [specification authority](specification-authority.md) and the applicable state contract. Before Berry Grove UX v2.1 implementation, obtain approval of the seven detailed state references and final tokens, then separate implementation authorization; resolve asset blockers. Compare rendered states side by side with approved references at primary tablet sizes. Material visual deviations fail review unless the owner explicitly accepts a named exception. Record evidence using the [acceptance matrix](ux-v2-1-acceptance.md); documentation approval does not authorize gameplay code.
+Read [specification authority](specification-authority.md) and the applicable state contract. Under incremental live UX refinement, compare the authorized fix with its written specification and available approved references at primary tablet sizes; identify provisional choices and unresolved asset blockers. Record relevant evidence using the [acceptance matrix](ux-v2-1-acceptance.md). Owner review, merge authorization and deployment authorization remain separate.

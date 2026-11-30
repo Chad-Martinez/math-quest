@@ -21,4 +21,4 @@ Installability and offline use are a separate PWA milestone. Verify Pages scope,
 
 ## Current milestone
 
-Reconcile documentation first; obtain approval of seven Berry Grove state references and final tokens, then separate authorization for Berry Grove implementation and physical iPad review. Other stop revisions and Scenes 10–11 need separate authorization. Chapter 2 remains deferred. Existing educational and release requirements remain in force.
+Use the owner-authorized incremental live workflow for Berry Grove Fix 02; further fixes require separate authorization and owner review. Final references and tokens remain provisional and physical iPad review remains necessary. Other stop revisions and Scenes 10–11 need separate authorization. Chapter 2 remains deferred. Existing educational and release requirements remain in force.

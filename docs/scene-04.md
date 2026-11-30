@@ -8,7 +8,7 @@ Optional instruction starts with the supplied 2 + 3 example and continues with t
 
 ## Visual comparison and limits — historical Scene 04 presentation
 
-The following records an earlier presentation, not the accepted UX v2.1 target. The owner has requested changes to the published UX v2.0 implementation. The [draft v2.1 contract](berry-grove-ux-v2-1.md) identifies the grid beside the basket, success staging and feedback for revision; its seven detailed references and final tokens remain pending approval. Preserve runtime until those approvals and separate implementation authorization.
+The following records an earlier presentation, not the accepted UX v2.1 target. The owner has requested changes to the published UX v2.0 implementation. The [draft v2.1 contract](berry-grove-ux-v2-1.md) identifies the grid beside the basket, success staging and feedback for revision; its seven detailed references and final tokens remain pending approval. The owner has authorized Fix 02 only under the incremental live UX workflow; other changes require separate authorization.
 
 The approved 4:3 landscape gets cropped on wider screens. Portrait uses the dedicated 1:2 grove. Dialogue uses one readable, interactive bubble at a time. The math workspace uses opaque parchment, and the collection sequence places the actual generated berries in a countable grid next to the basket and equation sign. The Brachiosaurus poses are scaled around the body and feet with simple pose swaps. There is no skeletal rig in the supplied art. The full reference images stay outside runtime assets.
 
