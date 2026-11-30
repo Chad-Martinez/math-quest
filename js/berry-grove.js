@@ -69,7 +69,7 @@ export function createBerryGrove(options) {
   const dialogueId = verified ? berryChallenge.steps[phase === 'combine' ? 0 : 1].correctDialogue
     : phase === 'success' ? beat.dialogueIds[line + 1] : beat.dialogueIds[line];
   const speech = berryDialogue.lines[dialogueId];
-  const text = copy(speech.text);
+  const text = copy(speech.text, { ...values, berryWord: values.total === 1 ? 'berry' : 'berries' });
   function bubble() {
     const isQuestion = phase === 'missing' && !verified;
     return chapterSceneDialogue({ el, listen, speaker: speech.speaker, text, isQuestion, focus: !learning || isQuestion });
@@ -136,7 +136,8 @@ export function createBerryGrove(options) {
 
   function renderLearning() {
     const step = phase === 'combine' ? 0 : 1;
-    const trex = picture(welcomeArt + 'trex-walk-1.png', 'gameplay-trex', 'T-Rex');
+    const trex = picture(welcomeArt + (verified ? 'trex-celebrate.png' : 'trex-walk-1.png'), 'gameplay-trex', 'T-Rex');
+    if (verified) animate(trex, [{ translate: '0 0' }, { translate: '0 -3%' }, { translate: '0 0' }], { duration: 550, easing: 'ease-out' });
     const characters = el('aside', { className: 'gameplay-characters', 'aria-label': 'Dinosaur friends' },
       picture(groveArt + 'brachio-neutral.png', 'gameplay-brachio', 'Brachiosaurus'), trex);
     const narrationControls = [];
@@ -146,7 +147,7 @@ export function createBerryGrove(options) {
       narrationControls.push(button);
       const observer = new MutationObserver(() => {
         const speaking = narrationControls.some(item => item.getAttribute('aria-label') === 'Stop');
-        trex.src = welcomeArt + (speaking ? 'trex-greeting.png' : 'trex-walk-1.png');
+        trex.src = welcomeArt + (verified ? 'trex-celebrate.png' : speaking ? 'trex-greeting.png' : 'trex-walk-1.png');
       });
       observer.observe(button, { attributes: true, attributeFilter: ['aria-label'] });
       signal.addEventListener('abort', () => observer.disconnect(), { once: true });
@@ -160,18 +161,24 @@ export function createBerryGrove(options) {
     const equation = el('p', { className: 'grove-equation', 'aria-label': `${verified ? 'Verified equation' : 'Equation with a blank'}: ${equationText.replace('□', 'blank')}` }, equationText);
     const context = step === 0 ? `We have ${values.red} red berries and ${values.blue} blue berries.`
       : `We have ${values.total} berries. We need ${values.target}.`;
-    task.append(el('p', { className: 'chapter-kicker' }, `Step ${step + 1} of 2`), prompt, equation);
-    if (step === 1) task.append(el('p', { className: 'grove-previous-equation' }, question.equations[0]));
+    const equations = step === 1 ? el('div', { className: 'grove-equation-stack' }, equation,
+      el('p', { className: 'grove-previous-equation' }, question.equations[0])) : equation;
+    task.append(el('p', { className: 'chapter-kicker' }, `Step ${step + 1} of 2`), prompt, equations);
     const wholeStory = action('Whole story', () => {
       const content = el('div', {}, el('p', {}, question.story), gameplayListen(question.story, { label: 'Listen to the story' }));
       dialog('Whole story', content, wholeStory);
     }, 'chapter-secondary');
+    if (verified) wholeStory.classList.add('grove-success-story');
 
-    work.append(el('h3', { className: 'grove-workspace-heading' }, step ? "Let's Add More!" : "Let's Count!"));
+    work.append(el('h3', { className: 'grove-workspace-heading' }, verified ? 'Great counting!' : step ? "Let's Add More!" : "Let's Count!"));
 
     if (verified) {
       prompt.setAttribute('data-focus-beat', '');
-      task.append(el('p', { className: 'gameplay-confirmation', role: 'status' }, text));
+      equation.classList.add('grove-equation-success');
+      equation.append(el('span', { className: 'grove-success-check', 'aria-hidden': 'true' }, '✓'));
+      const [headline, reinforcement] = text.split('! ');
+      work.append(el('div', { className: 'grove-intermediate-feedback', role: 'status' },
+        el('p', { className: 'grove-success-headline' }, `${headline}!`), el('p', {}, reinforcement)));
       const duration = step ? timing['step2 correct'] : timing['step1 correct'];
       animate(equation, [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration });
       work.classList.add('grove-verified');
@@ -181,12 +188,14 @@ export function createBerryGrove(options) {
       for (let id = 0; id < supply && complete.length < count; id++) {
         if (!complete.includes(id)) complete.push(id);
       }
-      const model = createBerryModel({ ...options, step, signal, animate, moveDuration: 0, current: () => complete, change() {} });
+      const model = createBerryModel({ ...options, step, signal, animate, readOnly: true, moveDuration: 0, current: () => complete, change() {} });
       model.querySelectorAll('button').forEach(control => { control.disabled = true; });
+      model.querySelector('.grove-tool-actions').remove();
+      model.querySelector('.grove-model-status').remove();
       work.append(model);
       section.append(el('div', { className: 'grove-response' }, el('div', { className: 'gameplay-actions grove-answer-actions' },
         el('div', { className: 'grove-assistance' }, gameplayListen(text, { label: 'Listen' }), wholeStory),
-        primary('Continue', () => step ? changeBeat('success', 0, true) : changeBeat('missing')))));
+        primary(step ? 'Continue' : 'Let’s Find More!', () => step ? changeBeat('success', 0, true) : changeBeat('missing')))));
       return;
     }
 
@@ -289,7 +298,7 @@ export function createBerryGrove(options) {
     }, { signal });
     const response = el('div', { className: 'grove-response' },
       el('div', { className: 'gameplay-actions grove-answer-actions' },
-        el('div', { className: 'grove-assistance' }, gameplayListen(`${context} ${question.prompts[step]}`, { label: 'Listen' }), hintAction), form), help, feedback, hint);
+        el('div', { className: 'grove-assistance' }, gameplayListen(() => `${context} ${question.prompts[step]}${step && !panel.hidden ? ` ${panel.querySelector('.grove-model-status').textContent}` : ''}`, { label: 'Listen' }), hintAction), form), help, feedback, hint);
     section.append(response);
     keepBerryAnswerVisible(field, form, signal);
     toolView(selected);

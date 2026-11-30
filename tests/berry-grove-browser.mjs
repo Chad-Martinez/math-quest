@@ -78,6 +78,15 @@ async function checkQuestionPanel(page, step) {
     'landscape question and equation align vertically');
 }
 
+async function checkEquationAlignment(page) {
+  const boxes = await page.locator('.grove-equation-stack > p').evaluateAll(items => items.map(item => {
+    const r = item.getBoundingClientRect(); return { center: (r.left + r.right) / 2, top: r.top, bottom: r.bottom };
+  }));
+  assert.equal(boxes.length, 2);
+  assert.ok(Math.abs(boxes[0].center - boxes[1].center) < 1);
+  assert.ok(boxes[1].top > boxes[0].bottom);
+}
+
 async function checkControlBar(page) {
   const panels = await page.locator('.berry-question-panel, .grove-work-board, .grove-response').evaluateAll(items =>
     items.map(item => { const r = item.getBoundingClientRect(); return { left: r.left, right: r.right }; }));
@@ -293,8 +302,19 @@ try {
   await check(page, 12);
   await at(page, 'combine', 1);
   assert.equal((await saved(page)).run.outcomes[0], null);
+  assert.match(await page.locator('.grove-intermediate-feedback').textContent(), /12 berries altogether/);
+  assert.equal(await page.locator('.grove-workspace-heading').textContent(), 'Great counting!');
+  assert.equal(await button(page, 'Whole story').evaluate(el => el.getBoundingClientRect().height), 48);
+  assert.equal(await button(page, 'Let’s Find More!').evaluate(el => el.getBoundingClientRect().height), 44);
+  assert.equal(await page.locator('.grove-success-check').textContent(), '✓');
+  assert.equal(await page.locator('[data-group=basket] .grove-piece').count(), 12);
+  assert.ok(await page.locator('[data-group=basket] .grove-piece').first().evaluate(el => getComputedStyle(el).opacity === '1'));
+  assert.match(await page.locator('.gameplay-trex').getAttribute('src'), /trex-celebrate/);
+  await press(page, 'Listen');
+  assert.match((await page.evaluate(() => window.groveAudio.read)).at(-1), /12 berries altogether/);
+  await press(page, 'Stop');
   await capture(page, '03-verified-total-ipad-landscape');
-  await press(page, 'Continue');
+  await press(page, 'Let’s Find More!');
   await at(page, 'missing');
   assert.equal(await page.locator('.grove-equation').textContent(), '12 + □ = 16');
   await checkQuestionPanel(page, 1);
@@ -306,6 +326,7 @@ try {
   await page.waitForFunction(() => document.querySelector('.gameplay-trex').getAttribute('src').endsWith('trex-walk-1.png'));
   assert.equal(await page.locator('.berry-question-panel .gameplay-context').count(), 0);
   assert.equal(await page.locator('.grove-previous-equation').textContent(), '5 + 7 = 12');
+  await checkEquationAlignment(page);
   await page.locator('.gameplay-more summary').click();
   await press(page, 'Whole story');
   assert.match(await page.getByRole('dialog', { name: 'Whole story' }).textContent(), /5 red berries and 7 blue berries/);
@@ -324,14 +345,32 @@ try {
   await page.locator('.gameplay-more summary').click();
   await press(page, 'Math tools');
   assert.equal(await page.locator('[data-group=basket] .grove-unit').count(), 12);
+  assert.equal(await page.locator('[data-group=basket] .grove-piece-added').count(), 0);
+  await capture(page, '04-added-none-ipad-landscape');
   for (let index = 0; index < 5; index++) {
     await page.getByRole('region', { name: 'Extra berries' }).getByRole('button').first().click();
+    if (index === 0) {
+      assert.equal(await page.locator('[data-group=basket] .grove-piece-added').count(), 1);
+      await capture(page, '04-added-one-ipad-landscape');
+    }
   }
   assert.equal(await page.locator('[data-group=basket] button').count(), 5);
+  assert.equal(await page.locator('[data-group=basket] .grove-piece-added').count(), 5);
   await press(page, 'Undo');
   await capture(page, '04-missing-ipad-landscape');
   await check(page, 4);
   await at(page, 'missing', 1);
+  await checkEquationAlignment(page);
+  assert.equal(await page.locator('.grove-success-check').textContent(), '✓');
+  assert.match(await page.locator('.grove-intermediate-feedback').textContent(), /4 more berries/);
+  assert.match(await page.locator('.gameplay-trex').getAttribute('src'), /trex-celebrate/);
+  assert.equal(await page.locator('.grove-tool-actions').count(), 0);
+  await press(page, 'Listen');
+  assert.match((await page.evaluate(() => window.groveAudio.read)).at(-1), /4 more berries/);
+  await press(page, 'Stop');
+  assert.equal(await page.locator('[data-group=basket] .grove-piece-added').count(), 4);
+  assert.ok(await page.locator('[data-group=basket] .grove-piece-added').first().evaluate(el => getComputedStyle(el).opacity === '1'));
+  await capture(page, '04-verified-added-ipad-landscape');
   const completed = await saved(page);
   assert.equal(completed.run.outcomes[0], 'assisted');
   assert.deepEqual(completed.run.berryHelp, ['tools', 'hints', 'worked-example', 'guided', 'parent']);
@@ -349,7 +388,7 @@ try {
   await capture(portrait.page, '03-combine-phone-portrait');
   await check(portrait.page, 12);
   await capture(portrait.page, '03-verified-total-phone-portrait');
-  await press(portrait.page, 'Continue');
+  await press(portrait.page, 'Let’s Find More!');
   await capture(portrait.page, '04-missing-phone-portrait');
   assert.equal(await portrait.page.locator('[data-group=basket] .grove-unit').count(), 12);
   await capture(portrait.page, '04-missing-tools-phone-portrait');
@@ -392,6 +431,18 @@ try {
       await press(layout.page, 'Math tools');
       assert.equal(await layout.page.locator('.grove-model').isVisible(), true);
     }
+    await check(layout.page, 12);
+    await capture(layout.page, `03-verified-total-${suffix}`);
+    await layout.context.close();
+  }
+
+  for (const [width, height] of [[1366, 1024], [1194, 834], [1024, 768]]) {
+    const layout = await setup({ width, height }, { scene: 'supplies', resume: 'combine' });
+    await check(layout.page, 12);
+    const edges = await layout.page.locator('.berry-question-panel, .grove-work-board, .grove-response').evaluateAll(items =>
+      items.map(item => { const r = item.getBoundingClientRect(); return [r.left, r.right]; }));
+    assert.ok(edges.every(([left, right]) => Math.abs(left - edges[0][0]) < 1 && Math.abs(right - edges[0][1]) < 1));
+    await capture(layout.page, `03-verified-total-${width}x${height}`);
     await layout.context.close();
   }
 
@@ -560,6 +611,35 @@ try {
   await capture(narrowGroups.page, 'group-14-phone-portrait');
   await narrowGroups.context.close();
 
+  for (const fixture of [
+    { variant: null, seed: 1, original: 8, answer: 4, previous: '4 + 4 = 8', equation: '8 + □ = 12' },
+    { variant: 1, seed: 2026, original: 10, answer: 3, previous: '4 + 6 = 10', equation: '10 + □ = 13' },
+    { variant: 0, seed: 2026, original: 12, answer: 4, previous: '5 + 7 = 12', equation: '12 + □ = 16' },
+  ]) {
+    const example = await setup(ipad, { scene: 'supplies', resume: 'missing', support: { step: 1 }, ...fixture });
+    const { page: sample } = example;
+    const key = sample.locator('.grove-added-key');
+    assert.equal(await key.locator('img, button, .grove-piece, .grove-unit').count(), 0);
+    assert.equal(await sample.locator('.grove-previous-equation').textContent(), fixture.previous);
+    assert.equal(await sample.locator('.grove-equation').textContent(), fixture.equation);
+    assert.equal(await sample.locator('[data-group=basket] .grove-unit').count(), fixture.original);
+    assert.equal(await sample.locator('.grove-model-status').textContent(), 'Add more berries. Count the ones with gold rings!');
+    await checkEquationAlignment(sample);
+    await press(sample, 'Listen');
+    assert.match((await sample.evaluate(() => window.groveAudio.read)).at(-1), /Add more berries\. Count the ones with gold rings!/);
+    await press(sample, 'Stop');
+    for (let i = 0; i < fixture.answer; i++) await sample.getByRole('region', { name: 'Extra berries' }).getByRole('button').first().click();
+    if (fixture.original === 8) assert.deepEqual(await sample.locator('[data-group=basket] .grove-ten-group').evaluateAll(groups => groups.map(group => group.querySelectorAll('.grove-piece-added').length)), [2, 2]);
+    await capture(sample, `07b-${fixture.original}-normal`);
+    await check(sample, fixture.answer);
+    await at(sample, 'missing', 1);
+    await checkEquationAlignment(sample);
+    assert.equal(await sample.locator('[data-group=basket] .grove-piece-added').count(), fixture.answer);
+    assert.ok(await sample.locator('[data-group=basket] .grove-piece-added').first().evaluate(el => getComputedStyle(el).opacity === '1'));
+    await capture(sample, `07b-${fixture.original}-completed`);
+    await example.context.close();
+  }
+
   const maximum = await setup({ width: 1440, height: 900 }, { scene: 'supplies', variant: null, seed: 1474, resume: 'missing', support: { step: 1 } });
   const extra = maximum.page.getByRole('region', { name: 'Extra berries' });
   for (let index = 0; index < 6; index++) {
@@ -567,8 +647,11 @@ try {
     if (index === 0) await capture(maximum.page, 'group-15-desktop');
     if (index === 1) await capture(maximum.page, 'group-16-desktop');
   }
-  const collection = maximum.page.getByRole('region', { name: 'Berry collection' });
+  const collection = maximum.page.getByRole('region', { name: 'Altogether' });
   assert.equal(await collection.locator('.grove-unit, .grove-piece').count(), 20);
+  assert.equal(await collection.locator('.grove-piece-added').count(), 6);
+  assert.equal(await collection.locator('.grove-unit.grove-piece-added').count(), 0);
+  assert.equal(await collection.locator('.grove-added-key').textContent(), 'Berries we added');
   assert.equal(await collection.locator('.grove-ten-group').count(), 2);
   assert.deepEqual(await collection.locator('.grove-ten-group').evaluateAll(groups => groups.map(group => getComputedStyle(group).borderTopWidth)), ['1px', '1px']);
   assert.match(await maximum.page.locator('.grove-model-status').textContent(), /more berries than the target/);
@@ -580,6 +663,15 @@ try {
     assert.ok(a.right <= b.x || b.right <= a.x || a.bottom <= b.y || b.bottom <= a.y, 'berries do not overlap');
   }
   await capture(maximum.page, '04-maximum-desktop');
+  await collection.locator('.grove-piece-added').first().click();
+  assert.equal(await collection.locator('.grove-piece-added').count(), 5);
+  assert.equal(await extra.locator('.grove-piece-added').count(), 0);
+  await press(maximum.page, 'Undo');
+  assert.equal(await collection.locator('.grove-piece-added').count(), 4);
+  await press(maximum.page, 'Reset');
+  assert.equal(await collection.locator('.grove-piece-added').count(), 0);
+  assert.equal(await collection.locator('.grove-unit').count(), 14);
+  assert.equal(await extra.locator('.grove-piece').count(), 6);
   await maximum.context.close();
 
   const motion = await setup(ipad, { motion: 'no-preference', scene: 'supplies', resume: 'missing', support: { step: 1 } });

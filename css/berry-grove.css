@@ -398,7 +398,8 @@
 .berry-question-panel .chapter-kicker { grid-column: 1 / -1; margin: 0; font-size: 1.125rem; }
 #chapter .berry-question-panel h2 { margin: 0; color: #173f30; font-size: clamp(1.35rem, 2.4vw, 2.25rem); line-height: 1.16; text-align: left; }
 #chapter .berry-question-panel .grove-equation { display: block; justify-self: center; max-width: 100%; margin: 0; padding: .15em .5em; border: 2px solid #42684a; border-radius: .65rem; background: #edf3df; color: #173f30; font-size: clamp(1.8rem, 3.5vw, 3.25rem); line-height: 1.15; text-align: center; }
-#chapter .berry-question-panel :is(.grove-previous-equation, .gameplay-confirmation) { grid-column: 1 / -1; }
+#chapter .berry-question-panel .gameplay-confirmation { grid-column: 1 / -1; }
+.berry-question-panel .grove-equation-stack { display: grid; justify-items: center; gap: .3rem; justify-self: center; max-width: 100%; }
 #chapter .berry-question-panel .grove-previous-equation { margin: 0; font-size: clamp(1rem, 1.5vw, 1.3rem); text-align: center; }
 .gameplay-v2 .grove-model { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .gameplay-v2 .grove-model:not([hidden]) { display: flex; flex-direction: column; flex: 1; gap: .35rem; }
@@ -435,6 +436,11 @@
 #chapter .gameplay-v2 .grove-model :is(.grove-piece, .grove-unit) {
   width: var(--berry-pitch); min-height: var(--berry-pitch); padding: 3px; border: 0; background: transparent; box-shadow: none;
 }
+#chapter .gameplay-v2 .grove-model .grove-piece-added {
+  border-radius: 50%; background: #ffe394; box-shadow: inset 0 0 0 2px #c18c24;
+}
+.grove-added-key { display: flex; align-items: center; gap: .4rem; margin-top: .3rem; color: #355342; font-size: .95rem; font-weight: 750; }
+.grove-added-key-symbol { display: inline-grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: #ffe394; box-shadow: inset 0 0 0 2px #c18c24; }
 .gameplay-v2 .grove-model .grove-piece-space { width: var(--berry-pitch); height: var(--berry-pitch); }
 .gameplay-v2 .grove-model .grove-berry-art { width: 46px; height: 48px; max-width: 100%; max-height: 100%; object-fit: contain; }
 .gameplay-v2 .grove-model-footer { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; }
@@ -471,6 +477,16 @@
 .gameplay-actions .grove-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .gameplay-actions .chapter-listen { margin: 0; }
 .gameplay-confirmation { font-weight: 800; }
+#chapter .berry-question-panel .grove-equation-success { border: 3px solid #21603c; background: #e4f0da; }
+.grove-success-check { display: inline-block; margin-left: .35em; color: #21603c; font-weight: 900; }
+.grove-intermediate-feedback { margin: .15rem 0 .35rem; padding: .35rem .8rem; border-left: 5px solid #c99b43; border-radius: .5rem; background: #f5edce; color: #173f30; }
+.grove-intermediate-feedback p { margin: 0; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 700; }
+.grove-intermediate-feedback .grove-success-headline { font-size: clamp(1.55rem, 2.5vw, 2.25rem); font-weight: 900; }
+#chapter .grove-verified .grove-piece:disabled { opacity: 1; }
+#chapter .grove-stage .grove-success-story { height: 48px; min-height: 48px; padding: 0 16px; border: 2px solid #21482e; border-radius: 999px; background: #fff3d2; color: #173d2a; font-size: 20px; line-height: 1; font-weight: 850; }
+#chapter .grove-stage[data-beat=combine][data-line="1"] .grove-group:is([data-group=red], [data-group=blue]) .grove-grid { min-height: 0; }
+#chapter .grove-stage[data-beat=combine][data-line="1"] .grove-group:is([data-group=red], [data-group=blue]) .grove-ten-group { display: none; }
+#chapter .grove-stage:is([data-beat=combine], [data-beat=missing])[data-line="1"] .grove-answer-actions .grove-primary { height: 44px; min-height: 44px; margin-bottom: 4px; padding-block: 0; font-size: 1.3rem; }
 @media (max-width: 720px), (orientation: landscape) and (max-height: 520px) {
   .grove-stage .gameplay-v2 { grid-template-columns: minmax(0,1fr); grid-template-areas: 'characters' 'task' 'board' 'response'; min-height: 0; }
   .gameplay-v2 .gameplay-characters { min-height: 145px; }
@@ -572,4 +588,6 @@
 @media (max-width: 600px) {
   #chapter .grove-stage .gameplay-v2 .berry-question-panel { grid-template-columns: minmax(0, 1fr); }
   #chapter .berry-question-panel .grove-equation { justify-self: start; }
+  .berry-question-panel .grove-equation-stack { justify-self: start; }
+  #chapter .berry-question-panel .grove-equation-stack .grove-equation { justify-self: center; }
 }

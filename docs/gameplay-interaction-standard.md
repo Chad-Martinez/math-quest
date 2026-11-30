@@ -1,6 +1,10 @@
 # Gameplay interaction and feedback standard
 Status: operational guidance for future individually authorized gameplay work; exact state designs, copy and timings remain proposed until owner approves references.
 
+Proposed reusable intermediate-success requirements, pending owner acceptance: make correct submission immediately unmistakable using a cue beyond color; provide prominent personalized encouragement when appropriate and a visible character reaction; distinguish intermediate success from final completion; keep solved models legible; use brief, reduced-motion-respecting celebration; and let learners advance at their own pace. The owner accepted the Fix 06 render subject to the specified consistency refinements; reusable visual values remain provisional.
+
+Proposed reusable differentiation requirement, pending owner acceptance: distinguish newly added objects persistently from the original collection using a recognizable visual treatment beyond color, including after success. Do not require highlighting when it would reveal an unanswered quantity or undermine the learning objective.
+
 | State | Required experience |
 |---|---|
 | Initial question | One task with a compact step indicator, question and centered equation; full original word problem accessible through existing support; no leaked answer; optional tools |
