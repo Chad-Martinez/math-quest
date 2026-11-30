@@ -17,6 +17,7 @@ export function createBerryModel({ question, step, current, change, el, button, 
   const { red, blue, total, target, missing } = question.values;
   const combine = step === 0;
   const model = el('div', { className: 'grove-model' });
+  model.addEventListener('dragstart', event => event.preventDefault(), { signal });
   function group(label, key) {
     const grid = el('div', { className: 'grove-grid' });
     const section = el('section', { className: 'grove-group', 'aria-label': label, 'data-group': key },
