@@ -138,6 +138,20 @@
   bottom: max(3.4%, calc(env(safe-area-inset-bottom) + 9px));
   right: max(3.9%, env(safe-area-inset-right));
   max-width: calc(100% - var(--gutter) * 2);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+#chapter .grove-stage :is(.grove-narrative-action, .bridge-story-actions, .lagoon-actions) > .dialogue-continue {
+  flex: 0 0 144px;
+  width: 144px;
+  min-width: 144px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 .45em;
+  font-size: 20px;
+  white-space: nowrap;
 }
 
 .grove-stage:has(.grove-learning) { background: #29432d url('../assets/scene-04/grove-landscape.webp') center top / cover no-repeat; }
@@ -426,9 +440,6 @@
   #chapter .grove-stage[data-beat=arrival] [data-speaker=Brachiosaurus] .grove-bubble::after {
     top: calc(74% - 7px);
   }
-  .grove-stage[data-beat=arrival] [data-speaker=Brachiosaurus] > .chapter-listen {
-    justify-self: end;
-  }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .grove-stage[data-beat=intro] {
@@ -438,13 +449,6 @@
     --dialogue-width: min(34%, 21rem);
     left: max(4%, calc(var(--trex-x) - var(--dialogue-width) / 2));
   }
-  .grove-stage:is([data-beat=arrival], [data-beat=intro]) [data-speaker=T-Rex] > .chapter-listen {
-    position: absolute;
-    bottom: 0;
-    left: calc(100% + .45rem);
-    width: max-content;
-    max-width: 30vw;
-  }
   .grove-stage:is([data-beat=arrival], [data-beat=intro]) .grove-bubble-zone[data-speaker=Brachiosaurus] {
     --dialogue-width: min(33%, 24rem);
     position: static;
@@ -453,9 +457,6 @@
   }
   #chapter .grove-stage:is([data-beat=arrival], [data-beat=intro]) .grove-bubble {
     padding-block: .35em;
-  }
-  .grove-stage:is([data-beat=arrival], [data-beat=intro]) [data-speaker=Brachiosaurus] > .chapter-listen {
-    justify-self: end;
   }
 }
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 720px) {
@@ -490,32 +491,5 @@
     right: 21%;
     bottom: -8px;
     transform: rotate(45deg);
-  }
-  .grove-stage[data-beat=arrival] [data-speaker=Brachiosaurus] > .chapter-listen {
-    position: absolute;
-    top: calc(100% + .33rem);
-    left: 0;
-  }
-}
-
-/* Story narration stays in a consistent, reachable place. */
-#chapter :is(.welcome-stage .welcome-audio, .mission-stage .mission-audio, .grove-stage:not(:has(.grove-learning)) .grove-bubble-zone > .chapter-listen) {
-  position: fixed;
-  inset: auto auto max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  z-index: 10;
-  width: auto;
-  max-width: min(18rem, 40vw);
-  margin: 0;
-  display: flex;
-  justify-content: flex-start;
-}
-@media (orientation: portrait) {
-  #chapter :is(.mission-stage .mission-audio, .grove-stage:not(:has(.grove-learning)) .grove-bubble-zone > .chapter-listen) {
-    bottom: max(6rem, calc(env(safe-area-inset-bottom) + 5rem));
-  }
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  #chapter .grove-stage:not(:has(.grove-learning)) .grove-bubble-zone > .chapter-listen {
-    bottom: env(safe-area-inset-bottom);
   }
 }

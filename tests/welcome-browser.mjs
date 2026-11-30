@@ -201,8 +201,6 @@ try {
   assert.deepEqual(await visiblePoses(reduced), ['trex-greeting.png']);
   await capture(reduced, '11-reduced-motion');
   await reduced.keyboard.press('Tab');
-  assert.equal(await reduced.evaluate(() => document.activeElement.textContent), 'Listen');
-  await reduced.keyboard.press('Tab');
   assert.equal(await reduced.evaluate(() => document.activeElement.textContent), 'Start Adventure');
   await reduced.keyboard.press('Enter');
   await heading(reduced, 'The Missing Egg').waitFor();
@@ -221,11 +219,10 @@ try {
 
   const narration = await open({ width: 390, height: 844 }, { mockSpeech: true, reducedMotion: 'reduce' });
   assert.deepEqual(await narration.evaluate(() => window.spoken), []);
-  await button(narration, 'Listen').tap();
-  assert.deepEqual(await narration.evaluate(() => window.spoken), [greeting]);
+  assert.equal(await button(narration, 'Listen').count(), 0);
   await button(narration, 'Start Adventure').tap();
   await heading(narration, 'The Missing Egg').waitFor();
-  assert.equal(await narration.evaluate(() => window.cancellations), 1);
+  assert.equal(await narration.evaluate(() => window.cancellations), 0);
   await narration.close();
 
   const grownUps = await open({ width: 1024, height: 768 });

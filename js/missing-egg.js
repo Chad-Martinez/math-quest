@@ -55,9 +55,11 @@ export function createMissingEgg({ listen, stopSpeech, grownUps, openMap }) {
     </div>
     <div class="mission-dialogue">
       <p class="welcome-greeting mission-line" aria-live="polite" aria-atomic="true"></p>
-      <div class="mission-audio"></div>
     </div>
-    <button type="button" class="welcome-primary mission-advance">Continue</button>
+    <div class="mission-controls">
+      <div class="mission-audio"></div>
+      <button type="button" class="welcome-primary mission-advance">Continue</button>
+    </div>
     <button type="button" id="chapter-grownups" class="welcome-parents welcome-secondary">Grown-ups</button>
   `;
   const dialogue = stage.querySelector('.mission-line');

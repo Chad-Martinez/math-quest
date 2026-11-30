@@ -46,7 +46,7 @@ export function createVelociraptorTrail(options) {
   }, { signal });
 
   function primary(label, onPress) {
-    return action(label, onPress, 'welcome-primary grove-primary');
+    return action(label, onPress, `welcome-primary grove-primary${label === 'Continue' ? ' dialogue-continue' : ''}`);
   }
   function saveTrail(changes, support) {
     const trail = readAttempt().trail;
@@ -102,7 +102,7 @@ export function createVelociraptorTrail(options) {
 
     const last = line === beat.dialogueIds.length - 1;
     const label = last ? beat.action : 'Continue';
-    stage.append(el('div', { className: 'grove-narrative-action' }, primary(label, () => {
+    stage.append(el('div', { className: 'grove-narrative-action' }, stage.querySelector('.grove-bubble-zone .chapter-listen'), primary(label, () => {
       if (!last) return showBeat(phase, line + 1);
       if (phase === 'arrival') return showBeat('intro');
       if (phase === 'intro') return showBeat('solve');
@@ -156,7 +156,7 @@ export function createVelociraptorTrail(options) {
     const problemAudio = listen(question.story, { label: 'Listen' });
     task.append(el('p', { className: 'chapter-kicker' }, 'Compare the footprints'),
       el('div', { className: 'trail-problem-heading' },
-        picture(trailArt + 'raptor-front.png', 'trail-portrait', 'Velociraptor'), el('div', {}, story, prompt, problemAudio)));
+        picture(trailArt + 'raptor-front.png', 'trail-portrait', 'Velociraptor'), el('div', {}, story, prompt)));
     const readTrail = () => readAttempt().trail;
     const model = createTrailModel({ ...options, values: question.values, action, signal, animate, duration: timings.match,
       read: readTrail, update: changes => saveTrail(changes, 'tools') });
@@ -216,7 +216,7 @@ export function createVelociraptorTrail(options) {
     }, { signal });
     work.append(el('div', { className: 'chapter-actions grove-tools' }, tools, draw,
       action('Restart stop', restart, 'chapter-secondary')), model, sketch);
-    workspace.append(el('div', { className: 'grove-response' }, form, feedback,
+    workspace.append(el('div', { className: 'grove-response' }, el('div', { className: 'chapter-answer-controls' }, problemAudio, form), feedback,
       el('div', { className: 'chapter-actions grove-guidance' }, hintControl, help, move), hint));
     stage.append(workspace);
     toolView('model');

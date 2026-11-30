@@ -2,11 +2,10 @@ import { sceneLifecycle } from './scene-lifecycle.js';
 
 const greetingOpening = 'Hi, Harrison!';
 const greetingQuestion = 'Are you ready for a dinosaur adventure?';
-const greeting = `${greetingOpening} ${greetingQuestion}`;
 const art = './assets/scene-01/';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function createWelcome({ resumable, start, resume, grownUps, confirmStart, listen, stopSpeech }) {
+export function createWelcome({ resumable, start, resume, grownUps, confirmStart, stopSpeech }) {
   const stage = document.createElement('section');
   stage.className = 'welcome-stage';
   stage.setAttribute('aria-labelledby', 'welcome-title');
@@ -44,9 +43,6 @@ export function createWelcome({ resumable, start, resume, grownUps, confirmStart
   const opening = document.createElement('span');
   opening.textContent = greetingOpening;
   dialogue.querySelector('.welcome-greeting').append(opening, ' ', greetingQuestion);
-  const audio = listen(greeting, { label: 'Listen' });
-  audio.classList.add('welcome-audio');
-  dialogue.append(audio);
 
   let startTimer;
   const scene = sceneLifecycle(stage, stopSpeech, () => clearTimeout(startTimer));

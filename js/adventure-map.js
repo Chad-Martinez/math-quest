@@ -152,17 +152,15 @@ export function createAdventureMap({ state, freshCompletion, revisit, onAdvance,
 
   const speech = el('p', { className: 'map-line', 'aria-live': 'polite' });
   const audio = el('div', { className: 'map-audio' });
-  const nextPlace = el('p', { className: 'map-next-place' });
   const actions = el('div', { className: 'map-actions' });
   view.append(header, el('div', { className: 'map-slot' }, board), el('div', { className: 'map-hud' },
-    picture(welcomeArt + 'trex-greeting.png', 'map-guide'), el('div', { className: 'map-dialogue' }, speech, audio),
-    el('div', { className: 'map-action-area' }, nextPlace, actions)));
+    picture(welcomeArt + 'trex-greeting.png', 'map-guide'), el('div', { className: 'map-dialogue' }, speech),
+    el('div', { className: 'map-action-area' }, el('div', { className: 'map-primary-row' }, audio, actions))));
 
   function showDialogue() {
     const dialogue = mapSpec.dialogue[intro ? 'intro' : state.dialogue];
     speech.textContent = dialogue;
     audio.replaceChildren(listen(dialogue, { label: 'Listen' }));
-    nextPlace.textContent = !intro && state.current ? labels[state.current] : '';
     const main = button(intro ? "Let's Go!" : state.action, event => {
       if (signal.aborted || traveling || !event.currentTarget.isConnected || event.detail > 1) return;
       if (!intro) {

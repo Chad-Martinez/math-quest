@@ -48,7 +48,7 @@ export function createBerryGrove(options) {
     control.addEventListener('click', handler, { signal });
     return control;
   }
-  const primary = (label, handler) => action(label, handler, 'welcome-primary grove-primary');
+  const primary = (label, handler) => action(label, handler, `welcome-primary grove-primary${label === 'Continue' ? ' dialogue-continue' : ''}`);
   function markSupport(type) {
     if (readAttempt().solved) return;
     const current = readAttempt().berry;
@@ -99,7 +99,7 @@ export function createBerryGrove(options) {
   const label = phase === 'arrival' && line === last ? beat.primaryAction
     : phase === 'clue' && line === last ? beat.primaryAction : 'Continue';
   let leaving = false;
-  stage.append(el('div', { className: 'grove-narrative-action' }, primary(label, () => {
+  stage.append(el('div', { className: 'grove-narrative-action' }, stage.querySelector('.grove-bubble-zone .chapter-listen'), primary(label, () => {
     if (leaving || signal.aborted) return;
     if (line < last) return changeBeat(phase, line + 1);
     if (phase === 'arrival') return changeBeat('intro');
@@ -254,7 +254,7 @@ export function createBerryGrove(options) {
       help.hidden = readAttempt().berry.mistakes < 2;
     }, { signal });
     const response = el('div', { className: 'grove-response' },
-      el('div', { className: 'gameplay-actions' }, listen(`${context} ${question.prompts[step]}`, { label: 'Listen' }), hintAction, form, breakButton, help), feedback, hint);
+      el('div', { className: 'gameplay-actions' }, listen(`${context} ${question.prompts[step]}`, { label: 'Listen' }), form, hintAction, breakButton, help), feedback, hint);
     section.append(response);
     toolView(selected);
     showHint();

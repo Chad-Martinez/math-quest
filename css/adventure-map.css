@@ -137,7 +137,7 @@
 .map-hud {
   padding-block: .45rem max(.55rem, env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: clamp(44px, 7vw, 104px) minmax(0, 1fr) minmax(10rem, 29%);
+  grid-template-columns: clamp(44px, 7vw, 104px) minmax(0, 1fr) max-content;
   align-items: center;
   gap: .5rem .75rem;
 }
@@ -185,19 +185,21 @@
   padding: .5rem;
   border-radius: .5rem;
 }
-.map-next-place { color: #fff3d2; font-size: .93rem; font-weight: 800; margin: 0 0 .25rem; text-align: center; }
-.map-next-place:empty { display: none; }
 .map-actions { position: relative; display: grid; justify-items: center; gap: .25rem; }
+.map-primary-row { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+.map-primary-row .map-actions { flex: 1; min-width: 0; }
 #chapter .map-actions .map-primary {
-  min-height: 44px;
-  padding: .43em .62em;
+  min-height: 48px;
+  height: 48px;
+  padding: 0 .75em;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: clamp(1.06rem, 2.2vw, 1.58rem);
+  font-size: 20px;
   border-radius: 4rem;
   font-weight: 850;
   line-height: 1.08;
+  white-space: nowrap;
 }
 #chapter .map-actions .map-primary::after { flex: none; }
 #chapter .map-travel-actions button:disabled { visibility: hidden; }
@@ -246,6 +248,7 @@
   .map-dialogue { align-items: start; }
 }
 @media (max-width: 550px) {
+  #chapter .map-actions .map-primary { font-size: 1rem; }
   .map-nameplate { display: none; }
   [data-status=current] + .map-nameplate { display: block; transform: translate(-50%, calc(-100% - 18px)); padding-inline: .4em; }
 }
@@ -257,6 +260,8 @@
   .map-hud { display: flex; flex-direction: column; padding-left: .35rem; align-items: stretch; align-self: center; }
   .map-guide { display: none; }
   .map-dialogue { flex-direction: column; align-items: center; }
+  .map-primary-row { flex-wrap: wrap; justify-content: center; }
+  .map-primary-row .map-actions { flex: 0 1 auto; }
   .map-line::before { display: none; }
   .map-nameplate { font-size: .65rem; }
   #chapter .map-actions .map-primary { font-size: 1.12rem; }

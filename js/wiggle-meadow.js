@@ -165,7 +165,7 @@ export function createWiggleMeadow({ state, save, exit, onDemand = false, home, 
     }
     const label = Array.isArray(beat.dialogue) && line < beat.dialogue.length - 1 ? 'Continue' : beat.primary;
     const main = control(label, () => advance(beat), 'welcome-primary grove-primary', signal);
-    const actions = el('div', { className: 'meadow-actions' }, main);
+    const actions = el('div', { className: 'meadow-actions' }, spoken.querySelector('.chapter-listen'), main);
     const secondary = (label, run) => control(label, run, 'chapter-secondary', signal);
     const frames = (['stretch', 'stomp', 'march'].includes(id) ? sequence.frames : []).map(pose => {
       const image = sprite(pose);
