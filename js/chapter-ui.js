@@ -84,7 +84,7 @@ function stopSpeech() {
   window.speechSynthesis?.cancel();
 }
 
-function listen(text, { label = '◖ Listen' } = {}) {
+function listen(text, { label = 'Listen' } = {}) {
   const notice = el('span', { className: 'chapter-speech-status', role: 'status' });
   const control = button(label, () => {
     if (currentUtterance?.control === control) {
@@ -108,6 +108,7 @@ function listen(text, { label = '◖ Listen' } = {}) {
     const active = { control, finish: () => {
       clearTimeout(timer);
       control.textContent = label;
+      control.setAttribute('aria-label', label);
     } };
     function failed() {
       if (currentUtterance !== active) return;
@@ -117,6 +118,7 @@ function listen(text, { label = '◖ Listen' } = {}) {
     const timer = setTimeout(failed, 6000);
     currentUtterance = active;
     control.textContent = 'Stop';
+    control.setAttribute('aria-label', 'Stop');
     utterance.onstart = () => clearTimeout(timer);
     utterance.onend = () => {
       if (currentUtterance !== active) return;
@@ -126,6 +128,7 @@ function listen(text, { label = '◖ Listen' } = {}) {
     utterance.onerror = failed;
     try { speech.speak(utterance); } catch { failed(); }
   }, 'chapter-secondary');
+  control.setAttribute('aria-label', label);
   return el('span', { className: 'chapter-listen' }, control, notice);
 }
 

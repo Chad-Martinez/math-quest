@@ -135,6 +135,29 @@
   top: 33%;
   background: var(--welcome-cream);
 }
+
+/* Match the rounded story bubbles used in Berry Grove. */
+#chapter .welcome-stage .welcome-greeting {
+  border: 2px solid #34482d;
+  border-radius: 1.15em;
+  padding: .55em .8em;
+  box-shadow: 0 3px 5px #19281765;
+  text-align: start;
+  line-height: 1.17;
+  color: #203521;
+}
+#chapter .welcome-stage .welcome-greeting::before { display: none; }
+#chapter .welcome-stage .welcome-greeting::after {
+  top: calc(50% - 7px);
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  transform: rotate(135deg);
+  clip-path: none;
+  background: var(--welcome-cream);
+  border-right: 2px solid #34482d;
+  border-bottom: 2px solid #34482d;
+}
 .welcome-actions {
   grid-row: 3;
   align-self: start;
