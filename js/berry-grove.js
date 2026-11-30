@@ -136,9 +136,22 @@ export function createBerryGrove(options) {
 
   function renderLearning() {
     const step = phase === 'combine' ? 0 : 1;
+    const trex = picture(welcomeArt + 'trex-walk-1.png', 'gameplay-trex', 'T-Rex');
     const characters = el('aside', { className: 'gameplay-characters', 'aria-label': 'Dinosaur friends' },
-      picture(groveArt + 'brachio-neutral.png', 'gameplay-brachio', 'Brachiosaurus'),
-      picture(welcomeArt + 'trex-greeting.png', 'gameplay-trex', 'T-Rex'));
+      picture(groveArt + 'brachio-neutral.png', 'gameplay-brachio', 'Brachiosaurus'), trex);
+    const narrationControls = [];
+    function gameplayListen(content, settings) {
+      const control = listen(content, settings);
+      const button = control.querySelector('button');
+      narrationControls.push(button);
+      const observer = new MutationObserver(() => {
+        const speaking = narrationControls.some(item => item.getAttribute('aria-label') === 'Stop');
+        trex.src = welcomeArt + (speaking ? 'trex-greeting.png' : 'trex-walk-1.png');
+      });
+      observer.observe(button, { attributes: true, attributeFilter: ['aria-label'] });
+      signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+      return control;
+    }
     const { section, task, work } = gameplayLayout(el, characters);
     task.classList.add('berry-question-panel');
     stage.append(section);
@@ -150,7 +163,7 @@ export function createBerryGrove(options) {
     task.append(el('p', { className: 'chapter-kicker' }, `Step ${step + 1} of 2`), prompt, equation);
     if (step === 1) task.append(el('p', { className: 'grove-previous-equation' }, question.equations[0]));
     const wholeStory = action('Whole story', () => {
-      const content = el('div', {}, el('p', {}, question.story), listen(question.story, { label: 'Listen to the story' }));
+      const content = el('div', {}, el('p', {}, question.story), gameplayListen(question.story, { label: 'Listen to the story' }));
       dialog('Whole story', content, wholeStory);
     }, 'chapter-secondary');
 
@@ -172,7 +185,7 @@ export function createBerryGrove(options) {
       model.querySelectorAll('button').forEach(control => { control.disabled = true; });
       work.append(model);
       section.append(el('div', { className: 'grove-response' }, el('div', { className: 'gameplay-actions grove-answer-actions' },
-        el('div', { className: 'grove-assistance' }, listen(text, { label: 'Listen' }), wholeStory),
+        el('div', { className: 'grove-assistance' }, gameplayListen(text, { label: 'Listen' }), wholeStory),
         primary('Continue', () => step ? changeBeat('success', 0, true) : changeBeat('missing')))));
       return;
     }
@@ -276,7 +289,7 @@ export function createBerryGrove(options) {
     }, { signal });
     const response = el('div', { className: 'grove-response' },
       el('div', { className: 'gameplay-actions grove-answer-actions' },
-        el('div', { className: 'grove-assistance' }, listen(`${context} ${question.prompts[step]}`, { label: 'Listen' }), hintAction), form), help, feedback, hint);
+        el('div', { className: 'grove-assistance' }, gameplayListen(`${context} ${question.prompts[step]}`, { label: 'Listen' }), hintAction), form), help, feedback, hint);
     section.append(response);
     keepBerryAnswerVisible(field, form, signal);
     toolView(selected);

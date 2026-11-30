@@ -39,7 +39,7 @@ async function setup(viewport = ipad, { motion = 'reduce', scene = 'map', varian
       constructor(line) { this.text = line; }
     } });
     Object.defineProperty(window, 'speechSynthesis', { value: {
-      getVoices: () => [], speak: say => { window.groveAudio.read.push(say.text); say.onstart?.(); },
+      getVoices: () => [], speak: say => { window.groveAudio.current = say; window.groveAudio.read.push(say.text); say.onstart?.(); },
       cancel: () => window.groveAudio.cancellations++,
     } });
   }, { key: chapterKey, fixture: { version: 1, autoBreak: true, runs: 0, badge: false, run: {
@@ -163,6 +163,18 @@ try {
   await checkControlBar(page);
   assert.equal(await page.locator('.berry-question-panel .gameplay-context').count(), 0);
   assert.equal(await page.locator('.grove-model').isVisible(), true);
+  assert.match(await page.locator('.gameplay-trex').getAttribute('src'), /trex-walk-1\.png$/);
+  assert.equal(await page.locator('.gameplay-brachio').evaluate(node => getComputedStyle(node).transform), 'matrix(-1, 0, 0, 1, 0, 0)');
+  await press(page, 'Listen');
+  await page.waitForFunction(() => document.querySelector('.gameplay-trex').getAttribute('src').endsWith('trex-greeting.png'));
+  await capture(page, '03-speaking-ipad-landscape');
+  await press(page, 'Stop');
+  await page.waitForFunction(() => document.querySelector('.gameplay-trex').getAttribute('src').endsWith('trex-walk-1.png'));
+  await press(page, 'Listen');
+  await page.waitForFunction(() => document.querySelector('.gameplay-trex').getAttribute('src').endsWith('trex-greeting.png'));
+  await page.evaluate(() => window.groveAudio.current.onend());
+  await page.waitForFunction(() => document.querySelector('.gameplay-trex').getAttribute('src').endsWith('trex-walk-1.png'));
+
   await capture(page, '03-combine-collapsed-ipad-landscape');
   await check(page, '');
   await check(page, '1.5');
@@ -178,6 +190,17 @@ try {
   await capture(page, '03-progressive-hints');
   const red = page.getByRole('region', { name: 'Red berries' });
   const basket = page.getByRole('region', { name: 'Altogether' });
+  const selectionPolicy = await red.locator('img').first().evaluate(img => {
+    const event = new DragEvent('dragstart', { bubbles: true, cancelable: true });
+    img.dispatchEvent(event);
+    return { prevented: event.defaultPrevented, selection: getComputedStyle(img).userSelect };
+  });
+  assert.equal(selectionPolicy.prevented, true, 'native image dragging is suppressed');
+  assert.equal(selectionPolicy.selection, 'none');
+  assert.notEqual(await digits(page).evaluate(input => getComputedStyle(input).userSelect), 'none');
+  await red.getByRole('button').first().focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate(() => document.activeElement.matches(':focus-visible') && getComputedStyle(document.activeElement).outlineStyle !== 'none'));
   assert.equal(await page.locator('.grove-model-basket-art').count(), 0);
   assert.equal(await page.locator('.grove-workspace-heading').textContent(), "Let's Count!");
   assert.ok(await button(page, 'Undo').isDisabled());
@@ -276,6 +299,11 @@ try {
   assert.equal(await page.locator('.grove-equation').textContent(), '12 + □ = 16');
   await checkQuestionPanel(page, 1);
   await checkControlBar(page);
+  await press(page, 'Listen');
+  await page.waitForFunction(() => document.querySelector('.gameplay-trex').getAttribute('src').endsWith('trex-greeting.png'));
+  await capture(page, '04-speaking-ipad-landscape');
+  await press(page, 'Stop');
+  await page.waitForFunction(() => document.querySelector('.gameplay-trex').getAttribute('src').endsWith('trex-walk-1.png'));
   assert.equal(await page.locator('.berry-question-panel .gameplay-context').count(), 0);
   assert.equal(await page.locator('.grove-previous-equation').textContent(), '5 + 7 = 12');
   await page.locator('.gameplay-more summary').click();
@@ -340,6 +368,14 @@ try {
     await capture(layout.page, `01-arrival-${suffix}`);
     await greet(layout.page, suffix);
     await capture(layout.page, `03-combine-${suffix}`);
+    for (const actor of ['.gameplay-brachio', '.gameplay-trex']) {
+      const shape = await layout.page.locator(actor).evaluate(img => {
+        const box = img.getBoundingClientRect();
+        return { actual: box.width / box.height, original: img.naturalWidth / img.naturalHeight };
+      });
+      assert.ok(Math.abs(shape.actual - shape.original) < .02, `${suffix} ${actor} preserves aspect ratio`);
+    }
+
     if (suffix === 'desktop') {
       const bounds = await layout.page.evaluate(() => {
         const box = selector => document.querySelector(selector).getBoundingClientRect();
