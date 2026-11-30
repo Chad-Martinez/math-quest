@@ -449,9 +449,27 @@ try {
   });
   await overlay.page.waitForFunction(() => document.querySelector('#chapter-answer').getBoundingClientRect().top <= 150,
     null, { timeout: 2000 });
+  // A browser may reposition the visual page after the first focus adjustment.
+  await overlay.page.evaluate(() => window.scrollTo(0, 0));
+  await overlay.page.waitForFunction(() => document.querySelector('#chapter-answer').getBoundingClientRect().top <= 150,
+    null, { timeout: 1500 });
   await overlay.page.evaluate(() => document.querySelector('#chapter-answer').blur());
   await overlay.page.waitForFunction(() => window.scrollY < 4);
   await overlay.context.close();
+
+  const manualScroll = await setup(ipad, { scene: 'supplies', resume: 'combine' });
+  await manualScroll.page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.querySelector('#chapter-answer').focus({ preventScroll: true });
+  });
+  await manualScroll.page.waitForFunction(() => document.querySelector('#chapter-answer').getBoundingClientRect().top <= 150);
+  await manualScroll.page.evaluate(() => {
+    window.dispatchEvent(new WheelEvent('wheel'));
+    window.scrollTo(0, 0);
+  });
+  await manualScroll.page.waitForTimeout(1100);
+  assert.equal(await manualScroll.page.evaluate(() => window.scrollY), 0, 'manual navigation is not overridden');
+  await manualScroll.context.close();
 
   const desktopKeyboard = await setup(ipad, { scene: 'supplies', resume: 'combine', touch: false });
   await desktopKeyboard.page.evaluate(() => {
