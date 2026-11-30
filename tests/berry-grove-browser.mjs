@@ -30,7 +30,7 @@ async function check(page, answer) {
   await press(page, 'Check Answer');
 }
 
-async function setup(viewport = ipad, { motion = 'reduce', scene = 'map', variant = 0, support, resume } = {}) {
+async function setup(viewport = ipad, { motion = 'reduce', scene = 'map', variant = 0, seed = 2026, support, resume } = {}) {
   const context = await browser.newContext({ viewport, reducedMotion: motion, hasTouch: true });
   await context.addInitScript(({ key, fixture }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(fixture));
@@ -43,7 +43,7 @@ async function setup(viewport = ipad, { motion = 'reduce', scene = 'map', varian
       cancel: () => window.groveAudio.cancellations++,
     } });
   }, { key: chapterKey, fixture: { version: 1, autoBreak: true, runs: 0, badge: false, run: {
-    scene, seed: 2026, berryVariant: variant, outcomes: [null, null, null, null, null],
+    scene, seed, berryVariant: variant, outcomes: [null, null, null, null, null],
     attempt: { ...emptyAttempt(), ...support, ...(resume ? { berry: { phase: resume, line: 0 } } : {}) },
   } } });
   const page = await context.newPage();
@@ -76,6 +76,30 @@ async function checkQuestionPanel(page, step) {
   assert.ok(heading.x + heading.width <= equation.x, 'landscape question and equation occupy separate columns');
   assert.ok(heading.y < equation.y + equation.height && equation.y < heading.y + heading.height,
     'landscape question and equation align vertically');
+}
+
+async function checkControlBar(page) {
+  const panels = await page.locator('.berry-question-panel, .grove-work-board, .grove-response').evaluateAll(items =>
+    items.map(item => { const r = item.getBoundingClientRect(); return { left: r.left, right: r.right }; }));
+  assert.equal(panels.length, 3);
+  for (const panel of panels.slice(1)) {
+    assert.ok(Math.abs(panel.left - panels[0].left) < 1 && Math.abs(panel.right - panels[0].right) < 1);
+  }
+  const listen = page.locator('.grove-response .chapter-listen button');
+  const hint = page.locator('.grove-hint-action');
+  const input = digits(page);
+  const submit = button(page, 'Check Answer');
+  const rects = await Promise.all([listen, hint, input, submit].map(item => item.boundingBox()));
+  assert.equal(rects[0].width, rects[1].width);
+  assert.equal(rects[0].height, 48);
+  assert.equal(rects[1].height, 48);
+  assert.equal(rects[2].height, 48);
+  assert.equal(rects[3].height, 44); // The illustrated shadow adds four visible pixels.
+  assert.ok(rects.every(rect => Math.abs(rect.y + rect.height / 2 - (rects[0].y + rects[0].height / 2)) <= 2));
+  assert.equal(await input.getAttribute('placeholder'), 'Your answer');
+  assert.equal(await page.locator('.grove-form label').count(), 0);
+  assert.deepEqual(await listen.evaluate(node => [getComputedStyle(node).backgroundColor, getComputedStyle(node).borderColor]),
+    await hint.evaluate(node => [getComputedStyle(node).backgroundColor, getComputedStyle(node).borderColor]));
 }
 
 async function greet(page, suffix, checkNarration = false) {
@@ -136,6 +160,7 @@ try {
   await question(page, 0).waitFor();
   assert.equal(await page.locator('.grove-equation').textContent(), '5 + 7 = □');
   await checkQuestionPanel(page, 0);
+  await checkControlBar(page);
   assert.equal(await page.locator('.berry-question-panel .gameplay-context').count(), 0);
   assert.equal(await page.locator('.grove-model').isVisible(), true);
   await capture(page, '03-combine-collapsed-ipad-landscape');
@@ -152,7 +177,37 @@ try {
   await press(page, 'Another hint');
   await capture(page, '03-progressive-hints');
   const red = page.getByRole('region', { name: 'Red berries' });
-  const basket = page.getByRole('region', { name: 'Together in the basket' });
+  const basket = page.getByRole('region', { name: 'Altogether' });
+  assert.equal(await page.locator('.grove-model-basket-art').count(), 0);
+  assert.equal(await page.locator('.grove-workspace-heading').textContent(), "Let's Count!");
+  assert.ok(await button(page, 'Undo').isDisabled());
+  assert.ok(await button(page, 'Reset').isDisabled());
+  const blue = page.getByRole('region', { name: 'Blue berries' });
+  for (const region of [red, blue, basket]) {
+    const label = await region.locator('h3').boundingBox();
+    const grid = await region.locator('.grove-grid').boundingBox();
+    assert.ok(label.y + label.height <= grid.y, 'region label appears above the berries');
+  }
+  const sourceBorder = await red.locator('.grove-ten-group').evaluate(node => getComputedStyle(node).borderTopWidth);
+  assert.equal(sourceBorder, '1px');
+  const targetHeight = (await basket.boundingBox()).height;
+  const rowHeight = (await red.boundingBox()).height;
+  await red.getByRole('button').first().click();
+  await blue.getByRole('button').first().click();
+  assert.deepEqual(await basket.locator('button').evaluateAll(items => items.map(item => item.dataset.color)), ['red', 'blue']);
+  await basket.getByRole('button').first().click();
+  assert.equal(await red.getByRole('button').count(), 5);
+  await press(page, 'Reset');
+  for (const source of [red, blue]) {
+    while (await source.getByRole('button').count()) await source.getByRole('button').first().click();
+  }
+  assert.equal(await basket.getByRole('button').count(), 12);
+  assert.equal((await red.boundingBox()).height, rowHeight);
+  assert.equal((await basket.boundingBox()).height, targetHeight);
+  assert.equal(await page.locator('.grove-model-status').textContent(), 'Now count all your berries!');
+  assert.equal((await saved(page)).run.outcomes[0], null);
+  await capture(page, '03-all-combined-ipad-landscape');
+  await press(page, 'Reset');
   assert.equal(await red.getByRole('button').count(), 5);
   assert.equal(await page.getByRole('region', { name: 'Blue berries' }).getByRole('button').count(), 7);
   await red.getByRole('button').first().press('Enter');
@@ -167,6 +222,7 @@ try {
   await page.mouse.up();
   assert.equal(await basket.getByRole('button').count(), 1);
   await capture(page, '03-combine-tools-ipad-landscape');
+  await page.locator('.gameplay-more summary').click();
   await press(page, 'Take a break');
   await press(page, 'Skip for Now');
   assert.equal(await digits(page).inputValue(), '7');
@@ -219,6 +275,7 @@ try {
   await at(page, 'missing');
   assert.equal(await page.locator('.grove-equation').textContent(), '12 + □ = 16');
   await checkQuestionPanel(page, 1);
+  await checkControlBar(page);
   assert.equal(await page.locator('.berry-question-panel .gameplay-context').count(), 0);
   assert.equal(await page.locator('.grove-previous-equation').textContent(), '5 + 7 = 12');
   await page.locator('.gameplay-more summary').click();
@@ -281,8 +338,140 @@ try {
     assert.match(await layout.page.locator('.grove-landscape').evaluate(img => img.currentSrc), width > height ? /landscape\.webp$/ : /portrait\.webp$/);
     assert.ok(await button(layout.page, 'Continue').evaluate(control => control.getBoundingClientRect().bottom <= innerHeight));
     await capture(layout.page, `01-arrival-${suffix}`);
+    await greet(layout.page, suffix);
+    await capture(layout.page, `03-combine-${suffix}`);
+    if (suffix === 'desktop') {
+      const bounds = await layout.page.evaluate(() => {
+        const box = selector => document.querySelector(selector).getBoundingClientRect();
+        return { column: box('.gameplay-v2').bottom, response: box('.grove-response').bottom,
+          workspace: box('.grove-work-board').bottom, footer: box('.grove-model-footer').bottom };
+      });
+      assert.ok(bounds.column - bounds.response >= 0 && bounds.column - bounds.response <= 20,
+        'answer bar stays at the bottom of the gameplay column');
+      assert.ok(bounds.workspace - bounds.footer >= 0 && bounds.workspace - bounds.footer <= 20,
+        'model footer stays at the bottom of the workspace');
+      await layout.page.locator('.gameplay-more summary').click();
+      await press(layout.page, 'Math tools');
+      assert.equal(await layout.page.locator('.grove-model').isVisible(), false);
+      await press(layout.page, 'Math tools');
+      assert.equal(await layout.page.locator('.grove-model').isVisible(), true);
+    }
     await layout.context.close();
   }
+
+  const keyboard = await setup(ipad, { scene: 'supplies', resume: 'combine' });
+  const keyboardPage = keyboard.page;
+  const keyboardField = digits(keyboardPage);
+  const beforeListen = await button(keyboardPage, 'Listen').boundingBox();
+  await press(keyboardPage, 'Listen');
+  assert.ok(await button(keyboardPage, 'Stop').isVisible());
+  assert.deepEqual(await button(keyboardPage, 'Stop').boundingBox(), beforeListen);
+  await press(keyboardPage, 'Stop');
+  assert.ok(await button(keyboardPage, 'Listen').isVisible());
+  assert.equal(await keyboardField.getAttribute('inputmode'), 'numeric');
+  assert.ok(await keyboardField.evaluate(input => parseFloat(getComputedStyle(input).fontSize) >= 16));
+  await keyboardPage.getByRole('region', { name: 'Red berries' }).getByRole('button').first().click();
+  await keyboardField.fill('8');
+  await keyboardPage.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.querySelector('#chapter-answer').focus({ preventScroll: true });
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: 450 });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await keyboardPage.waitForFunction(() => document.querySelector('#chapter-answer').getBoundingClientRect().bottom <= 438);
+  assert.ok(await keyboardPage.locator('.grove-form').evaluate(form => form.getBoundingClientRect().bottom <= 438));
+  assert.equal(await keyboardField.inputValue(), '8');
+  assert.equal(await keyboardPage.getByRole('region', { name: 'Altogether' }).getByRole('button').count(), 1);
+  assert.equal((await saved(keyboardPage)).run.outcomes[0], null);
+  await keyboardPage.evaluate(() => {
+    delete window.visualViewport.height;
+    window.visualViewport.dispatchEvent(new Event('resize'));
+    document.querySelector('#chapter-answer').blur();
+  });
+  await keyboardPage.waitForFunction(() => window.scrollY < 4);
+  assert.equal(await keyboardPage.locator('.grove-stage > div[aria-hidden=true]').count(), 0);
+  await keyboardPage.evaluate(() => {
+    document.querySelector('#chapter-answer').focus({ preventScroll: true });
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, value: 450 });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await keyboardPage.waitForFunction(() => document.querySelector('#chapter-answer').getBoundingClientRect().bottom <= 438);
+  await keyboardPage.evaluate(() => {
+    delete window.visualViewport.height;
+    document.querySelector('#chapter-answer').blur();
+  });
+  await keyboardPage.waitForFunction(() => window.scrollY < 4);
+  await keyboardField.focus();
+  await keyboardField.press('Enter');
+  assert.notEqual(await keyboardPage.evaluate(() => document.activeElement?.id), 'chapter-answer');
+  assert.equal(await keyboardField.inputValue(), '8');
+  assert.ok(await keyboardPage.locator('#chapter-feedback').textContent());
+  await keyboard.context.close();
+
+  const stable = await setup(phone, { scene: 'supplies', resume: 'combine' });
+  const phoneBlue = stable.page.getByRole('region', { name: 'Blue berries' });
+  const phoneBlueHeight = (await phoneBlue.boundingBox()).height;
+  while (await phoneBlue.getByRole('button').count()) await phoneBlue.getByRole('button').first().click();
+  assert.equal((await phoneBlue.boundingBox()).height, phoneBlueHeight);
+  await press(stable.page, 'Reset');
+  await stable.context.close();
+
+  const grouping = await setup(ipad, { scene: 'supplies', variant: null, seed: 1474, resume: 'combine' });
+  const groupedBasket = grouping.page.getByRole('region', { name: 'Altogether' });
+  const groupSources = [grouping.page.getByRole('region', { name: 'Red berries' }), grouping.page.getByRole('region', { name: 'Blue berries' })];
+  for (let count = 0; count <= 13; count++) {
+    if ([0, 5, 9, 10, 11, 13].includes(count)) {
+      assert.equal(await groupedBasket.getByRole('button').count(), count);
+      assert.deepEqual(await groupedBasket.locator('.grove-ten-group').evaluateAll(groups => groups.map(group => group.children.length)),
+        count === 0 ? [] : count <= 10 ? [count] : [10, count - 10]);
+      await capture(grouping.page, `group-${count}-ipad-landscape`);
+    }
+    if (count < 13) {
+      const source = count % 2 === 0 ? groupSources[0] : groupSources[1];
+      await source.getByRole('button').first().click();
+    }
+  }
+  const positions = await groupedBasket.locator('.grove-piece').evaluateAll(items => items.map(item => {
+    const r = item.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right };
+  }));
+  assert.equal(positions[0].y, positions[9].y);
+  assert.equal(positions[0].x, positions[10].x);
+  assert.ok(positions[5].x - positions[4].right > positions[4].x - positions[3].right);
+  assert.equal((await saved(grouping.page)).run.outcomes[0], null);
+  await grouping.context.close();
+
+  const narrowGroups = await setup(phone, { scene: 'supplies', variant: null, seed: 1474, resume: 'missing', support: { step: 1 } });
+  const narrowFirst = narrowGroups.page.locator('[data-group=basket] .grove-ten-group').first();
+  const narrowPositions = await narrowFirst.locator('.grove-unit').evaluateAll(items => items.map(item => {
+    const r = item.getBoundingClientRect(); return { x: r.x, y: r.y };
+  }));
+  assert.equal(narrowPositions[0].y, narrowPositions[4].y);
+  assert.ok(narrowPositions[5].y > narrowPositions[0].y);
+  assert.equal(narrowPositions[0].x, narrowPositions[5].x);
+  await capture(narrowGroups.page, 'group-14-phone-portrait');
+  await narrowGroups.context.close();
+
+  const maximum = await setup({ width: 1440, height: 900 }, { scene: 'supplies', variant: null, seed: 1474, resume: 'missing', support: { step: 1 } });
+  const extra = maximum.page.getByRole('region', { name: 'Extra berries' });
+  for (let index = 0; index < 6; index++) {
+    await extra.getByRole('button').first().click();
+    if (index === 0) await capture(maximum.page, 'group-15-desktop');
+    if (index === 1) await capture(maximum.page, 'group-16-desktop');
+  }
+  const collection = maximum.page.getByRole('region', { name: 'Berry collection' });
+  assert.equal(await collection.locator('.grove-unit, .grove-piece').count(), 20);
+  assert.equal(await collection.locator('.grove-ten-group').count(), 2);
+  assert.deepEqual(await collection.locator('.grove-ten-group').evaluateAll(groups => groups.map(group => getComputedStyle(group).borderTopWidth)), ['1px', '1px']);
+  assert.match(await maximum.page.locator('.grove-model-status').textContent(), /more berries than the target/);
+  const geometry = await collection.locator('.grove-unit, .grove-piece').evaluateAll(items => items.map(item => {
+    const r = item.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
+  }));
+  for (let i = 0; i < geometry.length; i++) for (let j = i + 1; j < geometry.length; j++) {
+    const a = geometry[i], b = geometry[j];
+    assert.ok(a.right <= b.x || b.right <= a.x || a.bottom <= b.y || b.bottom <= a.y, 'berries do not overlap');
+  }
+  await capture(maximum.page, '04-maximum-desktop');
+  await maximum.context.close();
 
   const motion = await setup(ipad, { motion: 'no-preference', scene: 'supplies', resume: 'missing', support: { step: 1 } });
   await check(motion.page, 4);

@@ -12,6 +12,10 @@ Math Quest teaches early elementary reasoning with explicit instruction and opti
 - Offer direct manipulation with tap and keyboard alternatives to drag, and labels or patterns alongside color. Keep controls visible and focus predictable. Target at least 44 CSS pixels for primary touch targets, check WCAG AA contrast and zoom, and support reduced motion and optional narration. No microphone. Use deliberate reveal for worked answers.
 - Keep independent, assisted and worked-example records distinct. Use specific and constructive feedback and celebrate effort and mathematical progress. Leave reasoning untimed and avoid streak pressure, punitive feedback or rewards for speed.
 
+## Countable-object organization
+
+Where it supports the mathematical task, prefer grouping countable objects by ten, with an optional visual subdivision after five. Keep objects individually countable without revealing an answer through a numerical label. This is not a mandate to use ten-frames: comparison activities should prioritize aligned groups and one-to-one correspondence. Apply this guidance to an existing scene only when its revision is authorized.
+
 ## Parent and movement support
 
 Provide contextual teaching tips for each active problem or template. Include the objective, a guiding question, a concrete demonstration, progressive hints, likely misconceptions and responses, a deliberately revealed worked solution, and a fresh transfer problem with its own answer. Derive all quantities and solutions from their corresponding questions. See [Parent Coach](parent-coach.md) for legacy guide coverage and local evidence behavior.
