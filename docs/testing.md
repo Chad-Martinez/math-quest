@@ -8,7 +8,7 @@ Use the [Chapter 1 checklist](chapter-1.md) for the active Pages release and the
 
 ## Illustrated story layout guard
 
-`tests/design-layout-browser.mjs` checks the approved full-screen Berry Grove arrival at iPad and phone portrait and landscape sizes. It asserts that the background covers the viewport, navigation is within its bounds, the primary action remains visible and the page does not overflow. It also deliberately shortens the background to verify the guard detects that regression. The guard is explicitly scoped to that story state; it does not impose the composition on learning views or all scenes.
+`tests/design-layout-browser.mjs` checks the full-screen Berry Grove arrival and introduction on emulated iPad, phone and desktop viewports. It checks background coverage, navigation, the primary action and page overflow. It also verifies the shift between speakers, their clearance from the bubbles and Listen controls, and the berry counts in the dialogue and math workspace. It then shortens the background to confirm the guard detects the coverage regression. Set `CHAPTER_SCREENSHOTS` to capture the four opening dialogue lines.
 
 Serve the repository under `/math-quest/` and run `CHAPTER_URL=http://127.0.0.1:8428/math-quest/ PLAYWRIGHT_MODULE=/path/to/playwright CHAPTER_BROWSER_PATH=/path/to/chromium node tests/design-layout-browser.mjs`. Set `CHAPTER_BROWSER=webkit` and an appropriate browser path to run WebKit when installed. As additional scenes receive full-screen fixes, extend coverage deliberately with their actual scene selectors and states. Inspect screenshots against approved references as required by the [design review guard](scene-production.md#design-review-guard); geometry alone does not establish visual fidelity or stacking order.
 

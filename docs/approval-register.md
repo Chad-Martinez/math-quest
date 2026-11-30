@@ -30,6 +30,10 @@ The pending design and asset fields refer to full-scene revisions, including whe
 | UX v2.1 documentation | Reconciliation authorized for a development branch. | Documentation review pending; no gameplay work or deployment authorized by this decision. |
 | UX v2.1 Berry Grove | Seven detailed state references and final visual tokens pending approval; proposed copy, timings and asset changes also await applicable approval. | Do not implement until those references and tokens are approved and implementation is separately authorized. No v2.1 deployment authorized. |
 
+## Dialogue and narration revision
+
+On 2026-11-29, the owner approved merging and publishing the Welcome and Missing Egg bubble styling, compact Missing Egg dialogue, Adventure Map narration placement, and Berry Grove opening dialogue and narration revision. Physical iPad acceptance is unrecorded. This decision does not approve the pending Berry Grove UX v2.1 gameplay revision.
+
 ## Record a decision
 
 For each change record the scene and kit/version, decision type, owner decision and date when known, reference or PR, what remains open, and any verified deployment commit, date and checks. Keep owner acceptance, device verification and Pages publication distinguishable. Preserve prior approvals when reviewing a narrow follow-up. Use “unrecorded” when evidence is missing. Keep private learner details out of the record.

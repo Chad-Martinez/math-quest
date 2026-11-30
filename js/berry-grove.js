@@ -11,7 +11,6 @@ const timing = Object.fromEntries(berryAnimations.sequences.map(({ trigger, dura
 const beatById = Object.fromEntries(berryScene.beats.map(beat => [beat.id, beat]));
 const numbers = /^\d{1,2}$/;
 const collectionStagger = 150;
-const groupLabel = 'What we know';
 
 export function createBerryGrove(options) {
   const { question, attempt, readAttempt, update, onChangeBeat, onAnswer, onExit, onRestart,
@@ -22,7 +21,6 @@ export function createBerryGrove(options) {
   const beat = beatById[phase];
   const learning = phase === 'combine' || phase === 'missing';
   const verified = learning && line === 1;
-  const preview = phase === 'intro';
   const copy = (template, data = values) => fillBerryCopy(template, data);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = el('section', { className: 'grove-stage', 'data-beat': phase, 'data-line': line, 'aria-labelledby': 'grove-title' });
@@ -31,7 +29,7 @@ export function createBerryGrove(options) {
       const { footAnchor: [x, y], widthFraction } = layout[actor];
       stage.style.setProperty(`--${orientation}-${actor}-x`, `${x * 100}%`);
       stage.style.setProperty(`--${orientation}-${actor}-y`, `${y * 100}%`);
-      stage.style.setProperty(`--${orientation}-${actor}-width`, `${widthFraction * 100}%`);
+      stage.style.setProperty(`--${orientation}-${actor}-width`, `${widthFraction * 100}vw`);
     }
   }
   const lifecycle = sceneLifecycle(stage, stopSpeech, () => {
@@ -95,11 +93,6 @@ export function createBerryGrove(options) {
   stage.append(actors, bubble());
   if (phase === 'clue') stage.append(picture(groveArt + 'trail-sign.png', 'grove-trail-sign', 'Footprints point down the trail'));
 
-  if (preview) {
-    stage.append(el('div', { className: 'grove-intro-data', 'aria-label': groupLabel },
-      el('p', {}, `${values.red} red berries`), el('p', {}, `${values.blue} blue berries`),
-      el('p', {}, `We need ${values.target} berries.`)));
-  }
   if (phase === 'success') renderSuccess(trex, brachio, reaching);
 
   const last = phase === 'success' ? beat.dialogueIds.length - 2 : beat.dialogueIds.length - 1;

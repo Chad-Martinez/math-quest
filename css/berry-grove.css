@@ -12,6 +12,9 @@
   --brachio-x: var(--landscape-brachio-x);
   --brachio-y: var(--landscape-brachio-y);
   --brachio-width: var(--landscape-brachio-width);
+  --trex-sprite-width: min(var(--trex-width), 45svh);
+  --brachio-neutral-width: min(var(--brachio-width), var(--brachio-intro-cap, 69svh));
+  --brachio-greeting-width: min(calc(var(--brachio-width) * 1.18), 69svh);
   color: var(--grove-ink);
   background-color: #263e26;
   isolation: isolate;
@@ -32,7 +35,7 @@
   filter: drop-shadow(0 .24rem .14rem #191e1890);
 }
 .grove-trex {
-  --actor-width: min(var(--trex-width), 45svh);
+  --actor-width: var(--trex-sprite-width);
   left: var(--trex-x);
   top: var(--trex-y);
 }
@@ -43,7 +46,8 @@
   left: var(--brachio-x);
   top: var(--brachio-y);
 }
-.grove-brachio[data-pose=brachio-greeting] { --pose-scale: 1.18; --actor-pivot: -66%; }
+.grove-brachio[data-pose=brachio-greeting] { --actor-width: var(--brachio-greeting-width); --actor-pivot: -66%; }
+.grove-stage[data-beat=intro] .grove-brachio { --actor-width: var(--brachio-neutral-width); }
 .grove-brachio[data-pose=brachio-looking-down] { --pose-scale: 1.13; --actor-pivot: -65%; }
 .grove-brachio[data-pose=brachio-reaching] { --pose-scale: 1.04; --pose-cap: 59svh; --actor-pivot: -65%; }
 .grove-brachio[data-pose=brachio-gesture-right] { --pose-scale: .94; --actor-pivot: -42%; }
@@ -129,19 +133,6 @@
 #chapter .grove-bubble::before, #chapter .grove-bubble::after { display: none; }
 .grove-speaker { font-size: .71em; color: #42593d; display: block; margin-bottom: .25em; }
 .grove-line { margin: 0; font-weight: 850; }
-.grove-intro-data {
-  position: absolute;
-  left: 46%;
-  bottom: 17%;
-  transform: translateX(-50%);
-  padding: .55rem .84rem;
-  border: 2px solid #8c5d33;
-  border-radius: .7rem;
-  background: #fff0c8;
-  font-weight: 800;
-  box-shadow: 0 3px 10px #27170d70;
-}
-.grove-intro-data p { margin: .16rem 0; }
 .grove-narrative-action {
   position: absolute;
   bottom: max(3.4%, calc(env(safe-area-inset-bottom) + 9px));
@@ -302,7 +293,6 @@
     width: 84%;
   }
   .grove-stage:not(:has(.grove-learning)) #grove-title { justify-self: center; }
-  .grove-intro-data { left: 51%; bottom: 20%; font-size: .91rem; }
   .grove-trail-sign { right: 2%; bottom: 12.5%; width: clamp(75px, 22vw, 151px); }
   .grove-narrative-action { inset-inline: 8%; max-width: none; }
   #chapter .grove-narrative-action .grove-primary { width: 100%; }
@@ -321,7 +311,6 @@
   .grove-nav { grid-column: auto; }
   .grove-stage:not(:has(.grove-learning)) .grove-bubble-zone { top: max(4.1rem, 15%); left: 8%; width: 36%; }
   #chapter .grove-stage .grove-bubble { font-size: clamp(.94rem, 2vw, 1.12rem); }
-  .grove-intro-data { left: 46%; bottom: 15%; font-size: .85rem; }
   .grove-success-model { bottom: 18%; }
 }
 
@@ -399,4 +388,134 @@
   .gameplay-brachio { width: 40%; max-height: 145px; left: 4%; bottom: 0; }
   .gameplay-trex { width: 25%; max-height: 115px; right: 15%; bottom: 0; }
   .gameplay-v2 .grove-group { grid-template-columns: 1fr; }
+}
+
+/* Anchor the opening dialogue to the artwork using the sprite dimensions. */
+.grove-stage:is([data-beat=arrival], [data-beat=intro]) .grove-bubble-zone[data-speaker=T-Rex] {
+  --dialogue-width: min(28%, 21rem);
+  top: auto;
+  bottom: calc(100% - var(--trex-y) + var(--trex-sprite-width) * 252 / 247 + .6rem);
+  left: max(6%, calc(var(--trex-x) - var(--dialogue-width) / 2));
+  width: var(--dialogue-width);
+}
+#chapter .grove-stage:is([data-beat=arrival], [data-beat=intro]) [data-speaker=T-Rex] .grove-bubble::after {
+  left: calc(50% - 7px);
+}
+.grove-stage[data-beat=arrival] {
+  --brachio-left-clearance: calc(var(--brachio-greeting-width) * .66);
+}
+.grove-stage[data-beat=intro] {
+  --brachio-left-clearance: calc(var(--brachio-neutral-width) * .59);
+}
+.grove-stage:is([data-beat=arrival], [data-beat=intro]) .grove-bubble-zone[data-speaker=Brachiosaurus] {
+  --brachio-dialogue-right: calc(100% - var(--brachio-x) + var(--brachio-left-clearance) + .85rem);
+  left: auto;
+  right: var(--brachio-dialogue-right);
+  width: min(30%, 24rem);
+}
+@media (orientation: landscape) {
+  .grove-stage[data-beat=arrival] .grove-bubble-zone[data-speaker=Brachiosaurus] {
+    top: clamp(5rem, 17%, 10rem);
+  }
+  #chapter .grove-stage:is([data-beat=arrival], [data-beat=intro]) [data-speaker=Brachiosaurus] .grove-bubble::after {
+    top: calc(50% - 7px);
+    right: -8px;
+    bottom: auto;
+    transform: rotate(-45deg);
+  }
+  #chapter .grove-stage[data-beat=arrival] [data-speaker=Brachiosaurus] .grove-bubble::after {
+    top: calc(74% - 7px);
+  }
+  .grove-stage[data-beat=arrival] [data-speaker=Brachiosaurus] > .chapter-listen {
+    justify-self: end;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .grove-stage[data-beat=intro] {
+    --brachio-intro-cap: 60svh;
+  }
+  .grove-stage:is([data-beat=arrival], [data-beat=intro]) .grove-bubble-zone[data-speaker=T-Rex] {
+    --dialogue-width: min(34%, 21rem);
+    left: max(4%, calc(var(--trex-x) - var(--dialogue-width) / 2));
+  }
+  .grove-stage:is([data-beat=arrival], [data-beat=intro]) [data-speaker=T-Rex] > .chapter-listen {
+    position: absolute;
+    bottom: 0;
+    left: calc(100% + .45rem);
+    width: max-content;
+    max-width: 30vw;
+  }
+  .grove-stage:is([data-beat=arrival], [data-beat=intro]) .grove-bubble-zone[data-speaker=Brachiosaurus] {
+    --dialogue-width: min(33%, 24rem);
+    position: static;
+    margin-left: calc(100% - var(--brachio-dialogue-right) - var(--dialogue-width));
+    width: var(--dialogue-width);
+  }
+  #chapter .grove-stage:is([data-beat=arrival], [data-beat=intro]) .grove-bubble {
+    padding-block: .35em;
+  }
+  .grove-stage:is([data-beat=arrival], [data-beat=intro]) [data-speaker=Brachiosaurus] > .chapter-listen {
+    justify-self: end;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 720px) {
+  #chapter .grove-stage:not(:has(.grove-learning)) .grove-bar h1 {
+    font-size: clamp(1rem, 2.8vw, 1.25rem);
+  }
+}
+@media (orientation: portrait) {
+  .grove-stage:is([data-beat=arrival], [data-beat=intro]) .grove-bubble-zone[data-speaker=T-Rex] {
+    --dialogue-width: min(74%, 23rem);
+  }
+  #chapter .grove-stage:is([data-beat=arrival], [data-beat=intro]) [data-speaker=T-Rex] .grove-bubble::after {
+    left: 25%;
+  }
+  .grove-stage:is([data-beat=arrival], [data-beat=intro]) .grove-bubble-zone[data-speaker=Brachiosaurus] {
+    top: auto;
+    bottom: calc(100% - var(--brachio-y) + var(--brachio-neutral-width) * 436 / 401 + .9rem);
+    right: 6%;
+    width: min(74%, 28rem);
+  }
+}
+@media (orientation: landscape) and (min-height: 780px) and (max-aspect-ratio: 3/2),
+       (orientation: landscape) and (min-height: 880px) {
+  .grove-stage[data-beat=arrival] .grove-bubble-zone[data-speaker=Brachiosaurus] {
+    top: auto;
+    bottom: calc(100% - var(--brachio-y) + var(--brachio-greeting-width) * 344 / 520 + .8rem);
+    left: 28%;
+    right: auto;
+  }
+  #chapter .grove-stage[data-beat=arrival] [data-speaker=Brachiosaurus] .grove-bubble::after {
+    top: auto;
+    right: 21%;
+    bottom: -8px;
+    transform: rotate(45deg);
+  }
+  .grove-stage[data-beat=arrival] [data-speaker=Brachiosaurus] > .chapter-listen {
+    position: absolute;
+    top: calc(100% + .33rem);
+    left: 0;
+  }
+}
+
+/* Story narration stays in a consistent, reachable place. */
+#chapter :is(.welcome-stage .welcome-audio, .mission-stage .mission-audio, .grove-stage:not(:has(.grove-learning)) .grove-bubble-zone > .chapter-listen) {
+  position: fixed;
+  inset: auto auto max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  z-index: 10;
+  width: auto;
+  max-width: min(18rem, 40vw);
+  margin: 0;
+  display: flex;
+  justify-content: flex-start;
+}
+@media (orientation: portrait) {
+  #chapter :is(.mission-stage .mission-audio, .grove-stage:not(:has(.grove-learning)) .grove-bubble-zone > .chapter-listen) {
+    bottom: max(6rem, calc(env(safe-area-inset-bottom) + 5rem));
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #chapter .grove-stage:not(:has(.grove-learning)) .grove-bubble-zone > .chapter-listen {
+    bottom: env(safe-area-inset-bottom);
+  }
 }

@@ -73,10 +73,32 @@
 .mission-dialogue {
   grid-area: 2 / 1;
   align-self: start;
-  width: 49%;
+  width: min(49%, 30rem);
   margin-left: 42%;
 }
 .mission-line { font-size: clamp(1.125rem, 2.8vw, 2rem); line-height: 1.13; }
+#chapter .mission-stage .mission-line {
+  border: 2px solid #34482d;
+  border-radius: 1.15em;
+  padding: .55em .8em;
+  box-shadow: 0 3px 5px #19281765;
+  text-align: start;
+  line-height: 1.17;
+  color: #203521;
+}
+#chapter .mission-stage .mission-line::before { display: none; }
+#chapter .mission-stage .mission-line::after {
+  top: calc(50% - 7px);
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  transform: rotate(135deg);
+  transform-origin: center;
+  clip-path: none;
+  background: var(--welcome-cream);
+  border-right: 2px solid #34482d;
+  border-bottom: 2px solid #34482d;
+}
 @media (orientation: landscape) {
   .mission-line::before, .mission-line::after {
     transform: rotate(-18deg);
@@ -111,6 +133,12 @@
 #chapter .mission-stage .welcome-parents { font-size: clamp(.875rem, 1.6vw, 1.12rem); min-width: 0; }
 
 @media (orientation: portrait) {
+  #chapter .mission-stage .mission-line::after {
+    top: auto;
+    bottom: -8px;
+    left: 19%;
+    transform: rotate(45deg);
+  }
   .mission-stage {
     --mission-dialogue-top: 37svh;
     padding-bottom: max(2.6svh, calc(env(safe-area-inset-bottom) + .45rem));

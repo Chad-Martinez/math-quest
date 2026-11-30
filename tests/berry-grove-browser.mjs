@@ -262,6 +262,7 @@ try {
   for (const [width, height, suffix] of [[820, 1180, 'ipad-portrait'], [844, 390, 'phone-landscape'], [1440, 900, 'desktop']]) {
     const layout = await setup({ width, height });
     await at(layout.page, 'arrival');
+    await layout.page.locator('.grove-landscape').evaluate(img => img.decode());
     assert.match(await layout.page.locator('.grove-landscape').evaluate(img => img.currentSrc), width > height ? /landscape\.webp$/ : /portrait\.webp$/);
     assert.ok(await button(layout.page, 'Continue').evaluate(control => control.getBoundingClientRect().bottom <= innerHeight));
     await capture(layout.page, `01-arrival-${suffix}`);
