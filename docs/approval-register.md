@@ -34,6 +34,8 @@ The pending design and asset fields refer to full-scene revisions, including whe
 
 On 2026-11-29, the owner approved merging and publishing the Welcome and Missing Egg bubble styling, compact Missing Egg dialogue, Adventure Map narration placement, and Berry Grove opening dialogue and narration revision. Physical iPad acceptance is unrecorded. This decision does not approve the pending Berry Grove UX v2.1 gameplay revision.
 
+On 2026-11-29, the owner authorized publication of the shared Listen control and the reviewed welcome, map, and stop dialogue button refinements. Deployment verification is separate from this authorization. Physical iPad acceptance remains unrecorded.
+
 ## Record a decision
 
 For each change record the scene and kit/version, decision type, owner decision and date when known, reference or PR, what remains open, and any verified deployment commit, date and checks. Keep owner acceptance, device verification and Pages publication distinguishable. Preserve prior approvals when reviewing a narrow follow-up. Use “unrecorded” when evidence is missing. Keep private learner details out of the record.
