@@ -7,6 +7,8 @@ export function keepBerryAnswerVisible(field, form, signal) {
   let focusHeight = 0;
   let smallestHeight = 0;
   let timer;
+  let followupTimer;
+  let userNavigated = false;
   let spacer;
   const touchDevice = navigator.maxTouchPoints > 0;
 
@@ -21,6 +23,7 @@ export function keepBerryAnswerVisible(field, form, signal) {
 
   function restore() {
     clearTimeout(timer);
+    clearTimeout(followupTimer);
     if (savedY !== null && adjustedY !== null && Math.abs(window.scrollY - adjustedY) < 4) {
       window.scrollTo({ top: savedY, behavior: 'instant' });
     }
@@ -65,6 +68,7 @@ export function keepBerryAnswerVisible(field, form, signal) {
     }
   }
   field.addEventListener('focus', () => {
+    userNavigated = false;
     focusHeight = Math.max(viewport?.height ?? 0, document.documentElement.clientHeight);
     smallestHeight = focusHeight;
     adjustedForResize = false;
@@ -72,8 +76,15 @@ export function keepBerryAnswerVisible(field, form, signal) {
     if (touchDevice) ensureSpace(focusHeight);
     if (viewport && viewport.height < focusHeight - 80) handleResize();
     else timer = setTimeout(reveal, touchDevice ? 350 : 120);
+    // iPadOS may finish its own keyboard pan after the initial adjustment.
+    // Recheck once after that animation unless the learner navigated manually.
+    clearTimeout(followupTimer);
+    if (touchDevice) followupTimer = setTimeout(() => { if (!userNavigated) reveal(); }, 1000);
   }, { signal });
-  field.addEventListener('blur', () => { clearTimeout(timer); timer = setTimeout(restore, 150); }, { signal });
+  field.addEventListener('blur', () => { clearTimeout(timer); clearTimeout(followupTimer); timer = setTimeout(restore, 150); }, { signal });
+  for (const event of ['touchmove', 'wheel']) {
+    window.addEventListener(event, () => { if (document.activeElement === field) userNavigated = true; }, { passive: true, signal });
+  }
   viewport?.addEventListener('resize', handleResize, { signal });
   signal.addEventListener('abort', restore, { once: true });
 }
