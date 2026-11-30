@@ -28,7 +28,9 @@ The pending design and asset fields refer to full-scene revisions, including whe
 | --- | --- | --- |
 | Gameplay UX v2.0 A+C | Combined Concept A and C creative direction approved. | Visual implementation: changes requested, not accepted. Published via PR 21 and the Pages run linked above; publication is not visual acceptance. |
 | UX v2.1 documentation | Reconciliation authorized for a development branch. | Documentation review pending; no gameplay work or deployment authorized by this decision. |
-| UX v2.1 Berry Grove | Seven detailed state references and final visual tokens pending approval; proposed copy, timings and asset changes also await applicable approval. | Owner selected incremental live UX refinement and authorized Fix 02 only for local implementation and review on 2026-11-30. References and tokens remain provisional; no visual acceptance, merge or v2.1 deployment is authorized. |
+| UX v2.1 Berry Grove | Seven detailed state references and final visual tokens pending approval; proposed copy, timings and asset changes also await applicable approval. | Owner selected incremental live UX refinement and authorized publication of the reviewed Berry Grove question panel, workspace grouping, control bar and vertical layout refinements on 2026-11-30. Seven full-scene references and final tokens remain provisional; physical iPad acceptance and deployment verification remain unrecorded. |
+
+On 2026-11-30, the owner confirmed approval of removing the illustrated basket from the interactive Berry Grove workspace and authorized Fix 03B grouping for local review. The owner subsequently authorized merging and publishing the reviewed refinements. Narrative and cinematic basket artwork is retained; deployment verification is separate.
 
 ## Dialogue and narration revision
 
