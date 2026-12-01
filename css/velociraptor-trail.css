@@ -31,6 +31,28 @@
   top: 70%;
 }
 .trail-stage[data-beat=clue] .trail-trex { width: min(22%, 39svh); }
+/* Position each Velociraptor line beside its current story pose. */
+#chapter .trail-stage .grove-bubble-zone[data-speaker=Velociraptor] {
+  --dialogue-raptor-x: var(--raptor-x);
+  --dialogue-raptor-width: min(27vw, 47svh);
+  --dialogue-raptor-edge: calc(var(--dialogue-raptor-x) + var(--dialogue-raptor-width) / 2);
+  left: auto;
+  right: calc(100% - var(--dialogue-raptor-edge) + .6rem);
+  top: clamp(5rem, 24%, 14rem);
+  width: min(30%, 24rem);
+}
+#chapter .trail-stage[data-beat=clue] .grove-bubble-zone[data-speaker=Velociraptor] {
+  --dialogue-raptor-x: 57%;
+  --dialogue-raptor-width: min(21vw, 47svh);
+  --dialogue-raptor-edge: calc(var(--dialogue-raptor-x) - var(--dialogue-raptor-width) / 2);
+}
+#chapter .trail-stage [data-speaker=Velociraptor] .grove-bubble::after {
+  top: calc(72% - 7px);
+  right: -8px;
+  bottom: auto;
+  left: auto;
+  transform: rotate(-45deg);
+}
 .trail-shell-highlight {
   position: absolute;
   inset: 0;
@@ -161,12 +183,22 @@
   .trail-raptor[data-pose=raptor-celebrate] { --pose-width: 38%; }
   .trail-stage[data-beat=clue] .trail-raptor { left: 77%; top: 65%; --pose-width: 35%; }
   .trail-stage[data-beat=clue] .trail-trex { width: min(34%, 34svh); }
+  #chapter .trail-stage .grove-bubble-zone[data-speaker=Velociraptor] {
+    --dialogue-raptor-width: min(42vw, 40svh);
+    top: clamp(7.65rem, 28%, 21rem);
+    width: 45%;
+  }
+  #chapter .trail-stage[data-beat=clue] .grove-bubble-zone[data-speaker=Velociraptor] {
+    --dialogue-raptor-x: 77%;
+    --dialogue-raptor-width: min(35vw, 40svh);
+  }
   .trail-stage[data-beat=success] :is(.trail-trex, .trail-raptor) { top: 69%; }
   .trail-shell-landscape { display: none; }
   .trail-shell-portrait { display: block; }
   .trail-success-panel { width: auto; inset-inline: 8%; max-width: none; bottom: max(13%, 60px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
+  #chapter .trail-stage .grove-bubble-zone[data-speaker=Velociraptor] { top: max(4rem, 16%); width: 32%; }
   .trail-success-panel { width: 46%; left: 39%; bottom: max(15%, 54px); }
   .trail-success-panel .trail-model-status { display: none; }
 }

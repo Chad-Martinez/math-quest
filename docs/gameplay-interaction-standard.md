@@ -5,6 +5,8 @@ Proposed reusable intermediate-success requirements, pending owner acceptance: m
 
 Proposed reusable differentiation requirement, pending owner acceptance: distinguish newly added objects persistently from the original collection using a recognizable visual treatment beyond color, including after success. Do not require highlighting when it would reveal an unanswered quantity or undermine the learning objective.
 
+Proposed corrective-feedback requirements, pending owner acceptance: treat mistakes as learning opportunities using brief, supportive, actionable language grounded in the current model. Distinguish exploration from submitted answers; avoid technical or punitive language and effects; keep characters supportive and objects visible and interactive; and let learners choose assistance and proceed at their own pace.
+
 | State | Required experience |
 |---|---|
 | Initial question | One task with a compact step indicator, question and centered equation; full original word problem accessible through existing support; no leaked answer; optional tools |

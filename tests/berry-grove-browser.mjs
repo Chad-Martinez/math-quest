@@ -30,7 +30,7 @@ async function check(page, answer) {
   await press(page, 'Check Answer');
 }
 
-async function setup(viewport = ipad, { motion = 'reduce', scene = 'map', variant = 0, seed = 2026, support, resume, touch = true } = {}) {
+async function setup(viewport = ipad, { motion = 'reduce', scene = 'map', variant = 0, seed = 2026, support, resume, touch = true, outcomes = [null, null, null, null, null] } = {}) {
   const context = await browser.newContext({ viewport, reducedMotion: motion, hasTouch: touch });
   await context.addInitScript(({ key, fixture }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(fixture));
@@ -43,7 +43,7 @@ async function setup(viewport = ipad, { motion = 'reduce', scene = 'map', varian
       cancel: () => window.groveAudio.cancellations++,
     } });
   }, { key: chapterKey, fixture: { version: 1, autoBreak: true, runs: 0, badge: false, run: {
-    scene, seed, berryVariant: variant, outcomes: [null, null, null, null, null],
+    scene, seed, berryVariant: variant, outcomes,
     attempt: { ...emptyAttempt(), ...support, ...(resume ? { berry: { phase: resume, line: 0 } } : {}) },
   } } });
   const page = await context.newPage();
@@ -186,11 +186,16 @@ try {
 
   await capture(page, '03-combine-collapsed-ipad-landscape');
   await check(page, '');
+  assert.match(await page.locator('#chapter-feedback').textContent(), /How many do you think/);
   await check(page, '1.5');
-  assert.match(await page.locator('#chapter-feedback').textContent(), /whole number/);
+  assert.match(await page.locator('#chapter-feedback').textContent(), /Type a number/);
   assert.equal((await saved(page)).run.attempt.berry.mistakes, 0);
   await check(page, '5');
-  assert.equal(await page.locator('#chapter-feedback').textContent(), berryChallenge.steps[0].feedback.group);
+  assert.match(await page.locator('#chapter-feedback').textContent(), /try again.*berries to help/i);
+  await capture(page, 'fix08-step1-incorrect-ipad-landscape');
+  await press(page, 'Listen');
+  assert.match((await page.evaluate(() => window.groveAudio.read)).at(-1), /berries to help/);
+  await press(page, 'Stop');
   await check(page, '7');
   assert.ok(await button(page, 'Try with help').isVisible());
   await press(page, 'Hint');
@@ -332,9 +337,9 @@ try {
   assert.match(await page.getByRole('dialog', { name: 'Whole story' }).textContent(), /5 red berries and 7 blue berries/);
   await press(page.getByRole('dialog', { name: 'Whole story' }), 'Close');
   await check(page, 12);
-  assert.match(await page.locator('#chapter-feedback').textContent(), /already have/);
+  assert.match(await page.locator('#chapter-feedback').textContent(), /berries to help/);
   await check(page, 16);
-  assert.match(await page.locator('#chapter-feedback').textContent(), /altogether/);
+  assert.match(await page.locator('#chapter-feedback').textContent(), /hint/);
   const hiddenLineControl = page.locator('.gameplay-more').getByText('Number line', { exact: true });
   assert.equal(await hiddenLineControl.isVisible(), false);
   await hiddenLineControl.evaluate(control => control.click());
@@ -611,6 +616,64 @@ try {
   await capture(narrowGroups.page, 'group-14-phone-portrait');
   await narrowGroups.context.close();
 
+  const corrective = await setup(ipad, { scene: 'supplies', resume: 'combine' });
+  const correction = corrective.page;
+  await check(correction, 5);
+  assert.match(await correction.locator('#chapter-feedback').textContent(), /berries to help/);
+  const redSource = correction.getByRole('region', { name: 'Red berries' });
+  await redSource.getByRole('button').first().click();
+  assert.match(await correction.locator('#chapter-feedback').textContent(), /Count the berries one more time/);
+  for (const name of ['Red berries', 'Blue berries']) {
+    const source = correction.getByRole('region', { name });
+    while (await source.getByRole('button').count()) await source.getByRole('button').first().click();
+  }
+  assert.match(await correction.locator('#chapter-feedback').textContent(), /Check the number you typed/);
+  assert.equal((await saved(correction)).run.attempt.berry.mistakes, 1);
+  await check(correction, 12);
+  await at(correction, 'combine', 1);
+  assert.equal(await correction.locator('#chapter-feedback').count(), 0);
+  await corrective.context.close();
+
+  const correction2 = await setup(ipad, { scene: 'supplies', resume: 'missing', support: { step: 1 } });
+  const second = correction2.page;
+  await check(second, 2);
+  assert.match(await second.locator('#chapter-feedback').textContent(), /berries to help/);
+  const extra2 = second.getByRole('region', { name: 'Extra berries' });
+  await extra2.getByRole('button').first().click();
+  assert.match(await second.locator('#chapter-feedback').textContent(), /Count the berries with gold rings/);
+  await capture(second, 'fix08-step2-incorrect-ipad-landscape');
+  for (let i = 0; i < 4; i++) await extra2.getByRole('button').first().click();
+  assert.match(await second.locator('#chapter-feedback').textContent(), /too many berries.*putting one back/i);
+  assert.equal((await saved(second)).run.attempt.berry.mistakes, 1);
+  await press(second, 'Listen');
+  assert.match((await second.evaluate(() => window.groveAudio.read)).at(-1), /too many berries.*putting one back/i);
+  await press(second, 'Stop');
+  await press(second, 'Undo');
+  assert.doesNotMatch(await second.locator('#chapter-feedback').textContent(), /too many/);
+  await extra2.getByRole('button').first().click();
+  await second.locator('[data-group=basket] .grove-piece-added').last().click();
+  assert.doesNotMatch(await second.locator('#chapter-feedback').textContent(), /too many/);
+  await press(second, 'Reset');
+  assert.equal(await second.locator('[data-group=basket] .grove-piece-added').count(), 0);
+  await check(second, 4);
+  await at(second, 'missing', 1);
+  assert.equal(await second.locator('#chapter-feedback').count(), 0);
+  assert.equal((await saved(second)).run.outcomes[0], 'assisted');
+  await correction2.context.close();
+
+  for (const [width, height] of [[1366, 1024], [1194, 834], [1024, 768], [820, 1180], [390, 844], [844, 390]]) {
+    const layout = await setup({ width, height }, { scene: 'supplies', resume: 'missing', support: { step: 1 } });
+    await check(layout.page, 2);
+    await capture(layout.page, `fix08-incorrect-${width}x${height}`);
+    assert.ok(await layout.page.locator('#chapter-feedback').isVisible());
+    assert.ok(await layout.page.locator('.grove-equation').isVisible());
+    assert.equal(await layout.page.locator('.grove-success-check').count(), 0);
+    if (width === 1024 || width === 1194 || width === 1366) {
+      assert.ok(await button(layout.page, 'Check Answer').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), 'answer remains visible on landscape tablet');
+    }
+    await layout.context.close();
+  }
+
   for (const fixture of [
     { variant: null, seed: 1, original: 8, answer: 4, previous: '4 + 4 = 8', equation: '8 + □ = 12' },
     { variant: 1, seed: 2026, original: 10, answer: 3, previous: '4 + 6 = 10', equation: '10 + □ = 13' },
@@ -654,7 +717,9 @@ try {
   assert.equal(await collection.locator('.grove-added-key').textContent(), 'Berries we added');
   assert.equal(await collection.locator('.grove-ten-group').count(), 2);
   assert.deepEqual(await collection.locator('.grove-ten-group').evaluateAll(groups => groups.map(group => getComputedStyle(group).borderTopWidth)), ['1px', '1px']);
-  assert.match(await maximum.page.locator('.grove-model-status').textContent(), /more berries than the target/);
+  assert.match(await maximum.page.locator('#chapter-feedback').textContent(), /too many berries.*putting one back/i);
+  assert.equal((await saved(maximum.page)).run.attempt.berry.mistakes, 0);
+  await capture(maximum.page, 'fix08-overshoot-desktop');
   const geometry = await collection.locator('.grove-unit, .grove-piece').evaluateAll(items => items.map(item => {
     const r = item.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
   }));
@@ -669,10 +734,26 @@ try {
   await press(maximum.page, 'Undo');
   assert.equal(await collection.locator('.grove-piece-added').count(), 4);
   await press(maximum.page, 'Reset');
+  assert.equal(await maximum.page.locator('#chapter-feedback').isVisible(), false);
   assert.equal(await collection.locator('.grove-piece-added').count(), 0);
   assert.equal(await collection.locator('.grove-unit').count(), 14);
   assert.equal(await extra.locator('.grove-piece').count(), 6);
   await maximum.context.close();
+
+  for (const [width, height] of [[1366, 1024], [1194, 834], [1024, 768], [1440, 900], [820, 1180], [390, 844], [844, 390]]) {
+    const clue = await setup({ width, height }, { scene: 'supplies', resume: 'clue', support: { step: 1 }, outcomes: ['independent', null, null, null, null] });
+    await at(clue.page, 'clue');
+    const clear = await clue.page.evaluate(() => {
+      const bubble = document.querySelector('.grove-bubble').getBoundingClientRect();
+      return [...document.querySelectorAll('.grove-brachio, .grove-trex')].every(node => {
+        const actor = node.getBoundingClientRect();
+        return bubble.right <= actor.left || bubble.left >= actor.right || bubble.bottom <= actor.top || bubble.top >= actor.bottom;
+      });
+    });
+    assert.ok(clear, `clue dialogue clears both dinosaurs at ${width}x${height}`);
+    await capture(clue.page, `clue-bubble-${width}x${height}`);
+    await clue.context.close();
+  }
 
   const motion = await setup(ipad, { motion: 'no-preference', scene: 'supplies', resume: 'missing', support: { step: 1 } });
   await check(motion.page, 4);
