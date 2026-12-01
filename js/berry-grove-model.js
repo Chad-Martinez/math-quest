@@ -31,7 +31,7 @@ export function createBerryModel({ question, step, current, change, el, button, 
   if (!combine) basket.section.append(el('div', { className: 'grove-added-key' },
     el('span', { className: 'grove-added-key-symbol', 'aria-hidden': 'true' }),
     el('span', {}, 'Berries we added')));
-  const status = el('p', { className: 'grove-model-status', role: 'status' });
+  const status = el('p', { className: 'grove-model-status' });
   const undo = button('Undo', () => move(current().at(-1)), 'chapter-secondary');
   const reset = button('Reset', () => {
     change([]);
@@ -97,8 +97,7 @@ export function createBerryModel({ question, step, current, change, el, button, 
     undo.disabled = reset.disabled = moved.length === 0;
     status.textContent = combine ? (moved.length === total ? 'Now count all your berries!'
       : 'Tap or drag to move the berries together.')
-      : moved.length > missing ? 'There are more berries than the target. Try taking one back.'
-        : 'Add more berries. Count the ones with gold rings!';
+      : 'Add more berries. Count the ones with gold rings!';
   }
 
   function move(index) {

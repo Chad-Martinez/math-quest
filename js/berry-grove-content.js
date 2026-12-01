@@ -121,6 +121,10 @@ export const berryDialogue = {
       "speaker": "T-Rex",
       "text": "Now, how many more berries do we need?"
     },
+    "tryAgain": {
+      "speaker": "T-Rex",
+      "text": "Let’s try again, Harrison!"
+    },
     "correct1": {
       "speaker": "T-Rex",
       "text": "That’s right, Harrison! We have {total} {berryWord} altogether!"

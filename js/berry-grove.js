@@ -204,13 +204,40 @@ export function createBerryGrove(options) {
       change(moved) {
         markSupport('tools');
         update({ berry: { ...readAttempt().berry, moved } });
+        showCorrective();
       },
     });
     const sketch = drawing({ initial: attempt.berry.sketch, onChange(data) {
       update({ berry: { ...readAttempt().berry, sketch: data } });
     } });
     const hint = el('p', { id: 'grove-hint', className: 'chapter-hint', role: 'status' });
-    const feedback = el('p', { id: 'chapter-feedback', className: 'grove-feedback', role: 'status' }, attempt.error);
+    const feedbackTitle = el('p', { className: 'grove-corrective-title' });
+    const feedbackDetail = el('p', { className: 'grove-corrective-detail' });
+    const feedback = el('div', { id: 'chapter-feedback', className: 'grove-corrective', role: 'status', 'aria-atomic': 'true', hidden: true }, feedbackTitle, feedbackDetail);
+    let validationMessage = '';
+    function showCorrective() {
+      const current = readAttempt();
+      const moved = current.berry.moved.length;
+      const overshot = step === 1 && moved > values.missing;
+      let title = '', detail = '';
+      if (overshot) {
+        title = 'Oops! That’s too many berries.';
+        detail = 'Try putting one back.';
+      } else if (validationMessage) {
+        detail = validationMessage;
+      } else if (current.error) {
+        title = berryDialogue.lines.tryAgain.text;
+        if (panel.hidden) detail = 'You can use Math tools if you’d like.';
+        else if (!step && moved === values.total || step && moved === values.missing) detail = 'Check the number you typed.';
+        else if (step && moved) detail = 'Count the berries with gold rings.';
+        else if (!moved) detail = 'You can use the berries to help.';
+        else detail = 'Count the berries one more time.';
+        if (current.berry.mistakes >= 2) detail = `Need a little hint? ${detail}`;
+      }
+      if (feedbackTitle.textContent !== title) feedbackTitle.textContent = title;
+      if (feedbackDetail.textContent !== detail) feedbackDetail.textContent = detail;
+      feedback.hidden = !title && !detail;
+    }
     let selected = attempt.berry.view ?? (attempt.berry.numberLine ? 'line' : 'model');
     const numberLine = step ? buildModel({ kind: 'line', start: values.total, target: values.target, showJumps: true,
       initialPosition: values.total + (attempt.berry.jumps ?? 0) }, {
@@ -234,6 +261,7 @@ export function createBerryGrove(options) {
       toggle.setAttribute('aria-expanded', String(view === 'model'));
       chooseLine?.setAttribute('aria-expanded', String(view === 'line'));
       draw.setAttribute('aria-pressed', String(view === 'draw'));
+      showCorrective();
     }
     const toggle = action('Math tools', () => select(panel.hidden ? 'model' : 'closed'), 'chapter-secondary');
     const draw = action('Draw', () => select(sketch.hidden ? 'draw' : 'closed'), 'chapter-secondary');
@@ -243,6 +271,9 @@ export function createBerryGrove(options) {
       if (level >= hints.length) return guided(hintAction);
       markSupport('hints');
       update({ hints: level + 1 });
+      validationMessage = '';
+      update({ error: '' });
+      showCorrective();
       showHint();
     }, 'chapter-secondary');
     const hintIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -276,12 +307,16 @@ export function createBerryGrove(options) {
     }, 'chapter-secondary');
     const secondary = el('details', { className: 'gameplay-more' }, el('summary', { title: 'Tools and story' }, el('span', { className: 'grove-visually-hidden' }, 'Tools and story')),
       el('div', { className: 'chapter-actions grove-tools' }, wholeStory, toggle, ...(chooseLine ? [chooseLine] : []), draw, breakButton, restart));
-    work.append(secondary, panel, ...(numberLine ? [numberLine] : []), sketch);
+    work.append(secondary, feedback, panel, ...(numberLine ? [numberLine] : []), sketch);
     const { field } = answerField('Your answer');
     field.setAttribute('aria-label', 'Your answer');
     field.placeholder = 'Your answer';
     field.value = attempt.draft;
-    field.addEventListener('input', () => update({ draft: field.value }), { signal });
+    field.addEventListener('input', () => {
+      validationMessage = '';
+      update({ draft: field.value, error: '' });
+      showCorrective();
+    }, { signal });
     const form = el('form', { className: 'chapter-answer-form grove-form' }, field,
       el('button', { className: 'welcome-primary grove-primary', type: 'submit' }, beat.primaryAction));
     form.addEventListener('submit', event => {
@@ -289,16 +324,18 @@ export function createBerryGrove(options) {
       field.blur();
       const value = field.value.trim();
       if (!numbers.test(value) || Number(value) > 20) {
-        feedback.textContent = 'Enter a whole number from 0 to 20.';
+        validationMessage = value ? 'Type a number to show your answer.' : 'How many do you think? Type your answer.';
+        showCorrective();
         return;
       }
+      validationMessage = '';
       if (onAnswer(question, value)) return;
-      feedback.textContent = readAttempt().error;
+      showCorrective();
       help.hidden = readAttempt().berry.mistakes < 2;
     }, { signal });
     const response = el('div', { className: 'grove-response' },
       el('div', { className: 'gameplay-actions grove-answer-actions' },
-        el('div', { className: 'grove-assistance' }, gameplayListen(() => `${context} ${question.prompts[step]}${step && !panel.hidden ? ` ${panel.querySelector('.grove-model-status').textContent}` : ''}`, { label: 'Listen' }), hintAction), form), help, feedback, hint);
+        el('div', { className: 'grove-assistance' }, gameplayListen(() => !feedback.hidden ? `${feedbackTitle.textContent} ${feedbackDetail.textContent}`.trim() : `${context} ${question.prompts[step]}${step && !panel.hidden ? ` ${panel.querySelector('.grove-model-status').textContent}` : ''}`, { label: 'Listen' }), hintAction), form), help, hint);
     section.append(response);
     keepBerryAnswerVisible(field, form, signal);
     toolView(selected);
