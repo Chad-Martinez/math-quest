@@ -38,9 +38,9 @@ On 2026-11-30, the owner visually accepted Berry Grove Fix 06 for the intermedia
 
 The owner subsequently accepted the Fix 07B Step 2 equation, legend and instruction refinements and authorized applying the Step 1 celebration style to the solved Step 2 state. The owner requested merge and publication of these reviewed changes on 2026-11-30; separate visual acceptance of the Step 2 success presentation and deployment verification remain unrecorded.
 
-The owner authorized Berry Grove Fix 08 corrective feedback for local implementation and visual review. Acceptance, merge and deployment are pending.
+The owner authorized Berry Grove Fix 08 corrective feedback for local implementation and visual review, then requested merge and publication on 2026-11-30. Separate visual acceptance and deployment verification remain unrecorded.
 
-The owner authorized local dialogue-placement refinements for the Berry Grove clue and Velociraptor Trail story screens. Visual acceptance, merge and deployment of these refinements remain pending.
+The owner authorized local dialogue-placement refinements for the Berry Grove clue and Velociraptor Trail story screens, then requested merge and publication on 2026-11-30. Separate visual acceptance and deployment verification remain unrecorded.
 
 ## Berry Grove UX v2.1 deployment verification
 
